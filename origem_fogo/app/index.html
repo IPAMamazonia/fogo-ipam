@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
   --red:#E94030;--red-d:#B42A1C;--red-l:#F7BBB5;--ink:#1F1F1F;--muted:#6B6B6B;
@@ -77,6 +78,11 @@ tr:hover td{background:#FDF1EF}
 .mapbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mapbox h3{font-size:13px;margin:0;padding:9px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .mapbox h3 small{font-weight:600;color:var(--muted)}
+.card{position:relative}.card>.dl{position:absolute;top:10px;right:12px}
+.dl{display:inline-flex;gap:4px;align-items:center}.mapbox h3 .dl{margin-left:8px}
+.dl button{font:600 11px Montserrat,sans-serif;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
+.dl button:hover{color:var(--ink);border-color:#BDBDBD}.dl button[disabled]{opacity:.5;cursor:wait}
+.card h2,.card>.sub{padding-right:110px}
 .mapbox .m{height:380px;background:#EEF0F0}
 .scale{display:flex;align-items:center;gap:0;font-size:11px;margin:4px 0}
 .scale span{display:inline-block;padding:3px 7px;min-width:44px;text-align:center}
@@ -143,8 +149,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
       <div class="seg" id="m-mode"><button data-v="n" class="on" data-t="mode_n">Nº de fogos</button><button data-v="p" data-t="mode_p">vs ano anterior</button><button data-v="a" data-t="mode_a">vs média</button></div></label>
     <label id="m-ten-wrap" hidden><span data-t="f_ten">Camada fundiária</span><select id="m-ten"><option value="0" data-t="off">Desligada</option><option value="1" data-t="on">Ligada</option></select></label>
   </div>
-  <div class="card" style="padding:10px 14px">
-    <div class="scale" id="m-scale"></div>
+  <div class="card" style="padding:10px 14px" id="m-scale-card">
+    <div class="scale" id="m-scale" style="padding-right:230px"></div>
     <div class="note" id="m-note"></div>
   </div>
   <div class="maps" id="maps"></div>
@@ -172,7 +178,7 @@ const UF_NAMES={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'
 
 // ---------------------------------------------------------------- i18n
 const T={
-pt:{title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
+pt:{dl_csv:'Baixar CSV',dl_png:'Baixar PNG',dl_all:'Todos os mapas',h_cls:'Classe',h_n:'Fogos',h_pct:'% do total',h_month:'Mês',h_year:'Ano',h_mu:'Município',h_uf:'UF',h_code:'Código IBGE',h_cell:'Célula',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Painel',h_ref:'Referência',h_diff:'Diferença',title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Dados de exemplo: números fictícios para revisar a página. Os dados reais entram quando as exportações do GEE terminarem.',
  f_dim:'Recorte',dim_l:'Cobertura 1.1',dim_t:'Fundiário',f_terr:'Território',f_year:'Ano',f_period:'Período',
  f_lgrp:'Classes',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fogos',mode_p:'vs ano anterior',mode_a:'vs média',
@@ -188,7 +194,7 @@ pt:{title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet
  m_note_a:'Comparação com a média do mesmo período em {a}–{b}. Vermelho = acima da média; azul = abaixo.',
  m_nohist:'Sem anos anteriores para comparar neste período.',
  c0:'Por classe · {p} de {y}',c0s:'Fogos originados e participação no total',c3:'Municípios com mais origens',c3s:'{p} de {y} · todas as classes',k_mun:'Municípios com origem',k_cls2:'Principal categoria fundiária',k_cls1:'Principal cobertura',cell:'Célula',now:'Agora',prev:'Ano anterior',mean:'Média',diff:'Diferença'},
-en:{title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
+en:{dl_csv:'Download CSV',dl_png:'Download PNG',dl_all:'All maps',h_cls:'Class',h_n:'Fires',h_pct:'% of total',h_month:'Month',h_year:'Year',h_mu:'Municipality',h_uf:'State',h_code:'IBGE code',h_cell:'Cell',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Panel',h_ref:'Reference',h_diff:'Difference',title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
  demo:'Sample data: made-up numbers to review the page. Real data comes in when the GEE exports finish.',
  f_dim:'Breakdown',dim_l:'Land cover 1.1',dim_t:'Land tenure',f_terr:'Territory',f_year:'Year',f_period:'Period',
  f_lgrp:'Classes',grp_g:'Grouped',grp_c:'All',f_show:'Show',mode_n:'No. of fires',mode_p:'vs previous year',mode_a:'vs mean',
@@ -204,7 +210,7 @@ en:{title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'
  m_note_a:'Compared with the mean of the same period in {a}–{b}. Red = above the mean; blue = below.',
  m_nohist:'No earlier years to compare for this period.',
  c0:'By class · {p} {y}',c0s:'Fires originated and share of the total',c3:'Municipalities with most origins',c3s:'{p} {y} · all classes',k_mun:'Municipalities with origins',k_cls2:'Main land-tenure category',k_cls1:'Main land cover',cell:'Cell',now:'Now',prev:'Previous year',mean:'Mean',diff:'Difference'},
-es:{title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
+es:{dl_csv:'Descargar CSV',dl_png:'Descargar PNG',dl_all:'Todos los mapas',h_cls:'Clase',h_n:'Fuegos',h_pct:'% del total',h_month:'Mes',h_year:'Año',h_mu:'Municipio',h_uf:'Estado',h_code:'Código IBGE',h_cell:'Celda',h_lon:'Longitud',h_lat:'Latitud',h_panel:'Panel',h_ref:'Referencia',h_diff:'Diferencia',title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Datos de ejemplo: números ficticios para revisar la página. Los datos reales llegan cuando terminen las exportaciones de GEE.',
  f_dim:'Desglose',dim_l:'Cobertura 1.1',dim_t:'Tenencia',f_terr:'Territorio',f_year:'Año',f_period:'Período',
  f_lgrp:'Clases',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fuegos',mode_p:'vs año anterior',mode_a:'vs promedio',
@@ -265,6 +271,27 @@ function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textCont
 
 // ---------------------------------------------------------------- Quantitativos
 let C1=null,C2=null,TBL_ROWS=[],TBL_SORT={i:-1,d:-1};
+// ---------------------------------------------------------------- downloads (CSV + PNG for every chart and map)
+const EXP={};   // id -> () => ({file, rows})
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='number'?String(v):`"${String(v).replace(/"/g,'""')}"`)).join(',')).join('\r\n');}
+function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
+function baseQ(){const q=S.q;return [q.terr,q.dim==='l'?'cobertura':'fundiario',q.year,q.period==='10-11'?'out-nov':q.period==='all'?'ano':'mes'+q.period];}
+function baseM(){const m=S.m;return [m.uf,m.dim==='l'?(m.grp==='g'?'cobertura-grupos':'cobertura'):'fundiario',m.year,m.period==='10-11'?'out-nov':'mes'+m.period,{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
+async function savePNG(el,file){
+  const c=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,logging:false,
+    ignoreElements:e=>!!(e.classList&&(e.classList.contains('dl')||e.classList.contains('leaflet-control-container')))});
+  await new Promise(ok=>c.toBlob(b=>{saveBlob(b,file+'.png');ok();},'image/png'));}
+function addDL(host,id,target,where){
+  (where||host).querySelectorAll(':scope > .dl').forEach(x=>x.remove());
+  const d=document.createElement('span');d.className='dl';
+  d.innerHTML=`<button type="button" data-k="csv" title="${t('dl_csv')}">CSV</button><button type="button" data-k="png" title="${t('dl_png')}">PNG</button>`;
+  (where||host).appendChild(d);
+  d.onclick=async e=>{const k=e.target.dataset.k;if(!k||!EXP[id])return;const x=EXP[id]();
+    if(k==='csv'){saveBlob(new Blob([toCSV(x.rows)],{type:'text/csv;charset=utf-8'}),x.file+'.csv');return;}
+    e.target.disabled=true;try{await savePNG(target||host,x.file);}catch(err){alert('PNG: '+err);}finally{e.target.disabled=false;}};
+  return d;
+}
 function periodOptions(){return [['all',t('all_year')],['10-11',t('octnov')]].concat(MONTHS[LANG].map((m,i)=>[String(i+1),m]));}
 function renderQ(){
   const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period),cls=classOrder(dim),names=classNames(dim);
@@ -336,6 +363,12 @@ function renderQ(){
   let head=[q.terr==='BR'?t('name_uf'):t('name_mu')].concat(cls.filter((_,j)=>keepCols[j]).map(c=>names[c]),[t('total'),'Δ '+(y-1)]);
   if(!prevOk){head=head.slice(0,-1);TBL_ROWS=TBL_ROWS.map(r=>r.slice(0,-1));}
   prevOkT=prevOk;TBL_SORT={i:head.length-(prevOk?2:1),d:-1};drawTable(head);
+  // downloads
+  EXP['q-c0']=()=>({file:fname(...baseQ(),'por-classe'),rows:[[t('h_cls'),t('h_n'),t('h_pct')]].concat(byCls.map(([c,v])=>[names[c],v,n?+(v/n*100).toFixed(2):0]))});
+  EXP['q-c3']=()=>({file:fname(...baseQ(),'municipios'),rows:[[t('h_code'),t('h_mu'),t('h_uf'),t('h_n')]].concat(muSorted.map(([code,v])=>[code,D.muni_names[code][0],D.muni_names[code][1],v]))});
+  EXP['q-c1']=()=>({file:fname(...baseQ(),'mensal'),rows:[[t('h_year'),t('h_month')].concat(cls.map(c=>names[c]),[t('total')])].concat(mAvail.map((m,i)=>[y,M[m-1]].concat(ds1.map(d=>d.data[i]),[ds1.reduce((a,d)=>a+d.data[i],0)])))});
+  EXP['q-c2']=()=>({file:fname(...baseQ(),'anual'),rows:[[t('h_year')].concat(cls.map(c=>names[c]),[t('total')])].concat(ys2.map((v,i)=>[v].concat(ds2.map(d=>d.data[i]),[ds2.reduce((a,d)=>a+d.data[i],0)])))});
+  for(const id of ['q-c0','q-c3','q-c1','q-c2']){const card=document.getElementById(id).closest('.card');addDL(card,id,card);}
 }
 let prevOkT=true;
 function drawTable(head){
@@ -403,7 +436,7 @@ function renderM(){
     `<span style="background:${DIV_ZERO}">0</span>`+DIV_POS.map((c,i)=>`<span style="background:${c};color:${i>0?'#fff':'#1F1F1F'}">${i===2?'≥ +6':'+'+lab[2-i]}</span>`).join('');}
   document.getElementById('m-note').textContent=noRef?t('m_nohist'):mode==='n'?t('m_note_n'):mode==='p'?t('m_note_p',{y:y-1}):t('m_note_a',{a:hist[0],b:hist.at(-1)});
   // maps
-  const box=document.getElementById('maps');const panels=mapPanels();
+  const box=document.getElementById('maps');const panels=mapPanels();const ALLROWS=[];const refH=mode==='n'?[]:[t('h_ref'),t('h_diff')];
   const keep=MAPS[0]?{c:MAPS[0].getCenter(),z:MAPS[0].getZoom()}:null;
   MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';
   const cells=FN.cells,cm=FN.cell_m,P=L.CRS.EPSG3857;
@@ -417,7 +450,7 @@ function renderM(){
     box.appendChild(div);
     const map=L.map(div.querySelector('.m'),{preferCanvas:true,zoomSnap:.25,attributionControl:idx===0});
     if(keep)map.setView(keep.c,keep.z,{animate:false});else map.fitBounds(fullB,{animate:false});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:12}).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:12,crossOrigin:'anonymous'}).addTo(map);
     const ov=(D.meta.tenure_overlays||{})[m.uf];
     if(m.ten==='1'&&ov){const o=ov;L.imageOverlay(o.png,o.bounds,{opacity:.45}).addTo(map);}
     const vals=new Map();
@@ -425,12 +458,12 @@ function renderM(){
     for(const row of cells){const per=row.at(-1);let ix=row[0],iy=row[1],mx=0,my=0;
       if(HEX){const pt=L.CRS.EPSG3857.project(L.latLng(row[2],row[1]));mx=pt.x;my=pt.y;ix=String(row[0]);iy='';}
       const n=cellCount(per,y,months,dim,pn.cls);total+=n;
-      let col,info;
+      let col,info,ref=null;
       if(mode==='n'){if(!n)continue;col=seqColor(n);info=`${t('now')}: <b>${n}</b>`;}
-      else{if(noRef)continue;const ref=mode==='p'?cellCount(per,y-1,months,dim,pn.cls):hist.reduce((a,v)=>a+cellCount(per,v,months,dim,pn.cls),0)/hist.length;
+      else{if(noRef)continue;ref=mode==='p'?cellCount(per,y-1,months,dim,pn.cls):hist.reduce((a,v)=>a+cellCount(per,v,months,dim,pn.cls),0)/hist.length;
         if(!n&&!ref)continue;const d=n-ref;col=divColor(d);
         info=`${t('now')}: <b>${n}</b><br>${mode==='p'?t('prev'):t('mean')}: ${mode==='p'?ref:ref.toFixed(1)}<br>${t('diff')}: <b>${d>0?'+':''}${mode==='p'?d:d.toFixed(1)}</b>`;}
-      vals.set(HEX?ix:ix+','+iy,{ix,iy,col,info,hex:HEX,mx,my});
+      vals.set(HEX?ix:ix+','+iy,{ix,iy,col,info,hex:HEX,mx,my,n,ref});
     }
     const list=[...vals.values()];
     new FishnetLayer({list,cm}).addTo(map);
@@ -442,8 +475,17 @@ function renderM(){
       if(v)showTip(e.originalEvent,`<b>${pn.name}</b><br>${v.info}`);else hideTip();});
     map.on('mouseout',hideTip);
     div.querySelector('small').textContent=fmt(total)+' '+t('fires');
+    const cellRows=list.map(v=>{const g=v.hex?P.unproject(L.point(v.mx,v.my)):P.unproject(L.point((+v.ix+.5)*cm,(+v.iy+.5)*cm));
+      return [v.hex?v.ix:v.ix+'_'+v.iy,+g.lng.toFixed(5),+g.lat.toFixed(5),v.n].concat(mode==='n'?[]:[+v.ref.toFixed(2),+(v.n-v.ref).toFixed(2)]);});
+    cellRows.forEach(r=>ALLROWS.push([pn.name].concat(r)));
+    const mid='m-'+idx;EXP[mid]=()=>({file:fname(...baseM(),pn.name),rows:[[t('h_cell'),t('h_lon'),t('h_lat'),t('h_n')].concat(refH)].concat(cellRows)});
+    const h3=div.querySelector('h3');const sp=document.createElement('span');sp.style.display='inline-flex';sp.style.alignItems='center';
+    h3.appendChild(sp);sp.appendChild(h3.querySelector('small'));addDL(div,mid,div,sp);
     MAPS.push(map);
   });
+  EXP['m-all']=()=>({file:fname(...baseM(),'todos'),rows:[[t('h_panel'),t('h_cell'),t('h_lon'),t('h_lat'),t('h_n')].concat(refH)].concat(ALLROWS)});
+  {const sc=document.getElementById('m-scale-card');const d=addDL(sc,'m-all',document.getElementById('tab-m'));
+   d.insertAdjacentHTML('afterbegin',`<b style="font-size:11px;color:var(--muted);margin-right:4px">${t('dl_all')}</b>`);}
   // initial view: extent of the cells; then keep maps in sync
   let syncing=false;MAPS.forEach(a=>a.on('move',()=>{if(syncing)return;syncing=true;MAPS.forEach(b=>{if(b!==a)b.setView(a.getCenter(),a.getZoom(),{animate:false});});syncing=false;}));
 }
