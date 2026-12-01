@@ -63,6 +63,8 @@ FISHNETS = {'PA': 5000.0, 'DF': 5000.0}   # cell size (m) per state (5 km everyw
 # Hex grid users/wallacesilva/vetor/sul_america_hex_grid_005km: ~4.41 km2 per hexagon,
 # 2 257 m between opposite sides (used to draw the hexagons on the page).
 HEX_WIDTH_M = 2257.0
+# 10 km grid (sul_america_hex_grid_010km): 41.65 km2 per hexagon, ~6 935 m between opposite sides.
+# Override with the HEX_WIDTH_M environment variable.
 
 
 def main(paths, out=HERE / 'app' / 'data', munis_csv=None, note=None, overlays=None):
@@ -70,8 +72,10 @@ def main(paths, out=HERE / 'app' / 'data', munis_csv=None, note=None, overlays=N
     grid = any('hex_id' in f.columns or 'ix' in f.columns for f in frames)
     df = aggregate.load_grid(frames) if grid else aggregate.load_points(frames)
     fishnets = FISHNETS
+    import os
+    hex_w = float(os.environ.get('HEX_WIDTH_M', HEX_WIDTH_M))
     if grid and any('hex_id' in f.columns for f in frames):
-        fishnets = {uf: HEX_WIDTH_M for uf in sorted(df['uf'].unique()) if uf != '--'}
+        fishnets = {uf: hex_w for uf in sorted(df['uf'].unique()) if uf != '--'}
     munis = None
     if munis_csv and Path(munis_csv).exists():
         munis = pd.read_csv(munis_csv).to_dict('records')
