@@ -1,5 +1,7 @@
 # IPAM – Origem do fogo (Fire Origin Analysis, version_01)
 
+🌐 Live page: [ipamamazonia.github.io/fogo-ipam/origem_fogo/](https://ipamamazonia.github.io/fogo-ipam/origem_fogo/)
+
 Where fires start: number of fires by **land cover** (MapBiomas Collection 11, legend level 1.1) and by **land tenure** (7 classes) of their origin, by state, municipality and month, plus ~5 km fishnet maps (Pará first) compared with the previous year and with the mean of earlier years.
 
 Analysis only: it reads the existing origin product [`fire_origin/version_01`](https://github.com/mapbiomas/brazil-fire/tree/main/mapbiomas_fire_monitor/fire_origin/version_01) in the mapbiomas/brazil-fire repository (`fire_monitor_trajetory_v1`) and does not reprocess it.
