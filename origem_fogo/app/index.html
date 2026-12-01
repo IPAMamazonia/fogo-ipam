@@ -354,7 +354,7 @@ function rangeSelects(pre,obj,render){const f=document.getElementById(pre+'-from
   f.onchange=()=>{let x=+f.value,y=+to.value;if(x>y){y=x;to.value=String(y);}obj.period=x+'-'+y;render();};
   to.onchange=()=>{let x=+f.value,y=+to.value;if(y<x){x=y;f.value=String(x);}obj.period=x+'-'+y;render();};}
 function renderQ(){
-  const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period),cls=classOrder(dim),names=classNames(dim);
+  const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period).filter(m=>hasMonth(+q.year,m)),cls=classOrder(dim),names=classNames(dim);
   const ys=yearsAvail(),pl=periodLabel(q.period);
   // KPIs
   const cur=sumUF(q.terr,y,months,dim),n=tot(cur);
@@ -598,7 +598,7 @@ async function loadUF(uf){
   document.getElementById('m-ten-wrap').hidden=!((D.meta.tenure_overlays||{})[uf]);
 }
 function renderM(){
-  const m=S.m,y=+m.year,months=periodMonths(m.period),dim=m.dim,ys=yearsAvail();
+  const m=S.m,y=+m.year,months=periodMonths(m.period).filter(mo=>hasMonth(+m.year,mo)),dim=m.dim,ys=yearsAvail();
   const hist=ys.filter(v=>v<y&&hasPeriod(v,months));const prevOk=hist.includes(y-1);
   const mode=m.mode;const noRef=(mode==='p'&&!prevOk)||(mode==='a'&&!hist.length);
   // scale + note
