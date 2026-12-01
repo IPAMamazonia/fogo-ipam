@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
   --red:#E94030;--red-d:#B42A1C;--red-l:#F7BBB5;--ink:#1F1F1F;--muted:#6B6B6B;
@@ -77,6 +78,44 @@ tr:hover td{background:#FDF1EF}
 .mapbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mapbox h3{font-size:13px;margin:0;padding:9px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .mapbox h3 small{font-weight:600;color:var(--muted)}
+.card{position:relative}.card>.dl{position:absolute;top:10px;right:12px}
+.dl{display:inline-flex;gap:4px;align-items:center}.mapbox h3 .dl{margin-left:8px}
+.dl button{font:600 11px Montserrat,sans-serif;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
+.dl button:hover{color:var(--ink);border-color:#BDBDBD}.dl button[disabled]{opacity:.5;cursor:wait}
+.card h2,.card>.sub{padding-right:110px}
+/* ---- Destaques (bulletin-style sheets) */
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden;position:relative}
+.sheet>.dl{position:absolute;top:14px;right:16px}
+.sheet-h{display:flex;align-items:center;gap:14px;padding:12px 150px 12px 20px;border-bottom:3px solid var(--red)}
+.sheet-h img{height:34px}.sheet-h .tag{font-weight:800;color:var(--red);letter-spacing:.5px;border-left:1px solid var(--line);padding-left:14px}
+.sheet-h .when{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:.4px;text-transform:uppercase}
+.sheet-b{padding:16px 20px 8px}
+.kicker{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.6px;text-transform:uppercase}
+.headline{font-size:21px;font-weight:800;margin:3px 0 16px;line-height:1.25}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.cols2{grid-template-columns:1fr}}
+.kbox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.kbox .kl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.kbox .kbig{font-size:34px;font-weight:800;line-height:1.1;margin:4px 0 6px}.kbox .kbig small{font-size:15px;font-weight:700;margin-left:4px}
+.kbox .kd{font-size:12.5px;margin-top:3px}.kbox .kd small{color:var(--muted)}
+.kside{background:var(--soft);border-radius:8px;padding:9px 12px;min-width:132px;max-width:46%}
+.kside .kl{font-size:10px}.kside .kv{font-size:20px;font-weight:800;margin-top:2px}.kside .ks{font-size:11px;color:var(--muted)}
+.ctitle{font-size:13px;font-weight:700;margin:6px 0 0}.csub{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.ychart{height:200px;margin-bottom:12px}
+.bar100{display:flex;height:22px;border-radius:4px;overflow:hidden;margin:6px 0 3px;font-size:11px;font-weight:700}
+.bar100 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#fff}
+.bar100.thin{height:18px}.bar100 span.lt{color:#1F1F1F}
+.lg100{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;margin:6px 0 12px}
+.lg100 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.srcline{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding:9px 20px;display:flex;justify-content:space-between;gap:10px}
+.tlist{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+.tlist td{padding:5px 6px;border-bottom:1px solid var(--line)}.tlist td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tlist td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tlist thead td{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.pdfbtn{margin-left:auto;align-self:end}
+@media print{.top,.filters,.demo,footer,.dl,.pdfbtn,section.tab:not(#tab-d){display:none!important}
+  section#tab-d{display:block!important}body,html{background:#fff}main{padding:0;max-width:none}
+  .sheet{break-after:page;border:0;border-radius:0;margin:0}}
 .mapbox .m{height:380px;background:#EEF0F0}
 .scale{display:flex;align-items:center;gap:0;font-size:11px;margin:4px 0}
 .scale span{display:inline-block;padding:3px 7px;min-width:44px;text-align:center}
@@ -94,6 +133,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
   <h1><span data-t="title1">Origem</span> <span style="color:var(--ink)" data-t="title2">do fogo</span></h1>
   <nav class="tabs">
     <button data-tab="q" class="on" data-t="tab_q">Quantitativos</button>
+    <button data-tab="d" data-t="tab_d">Destaques</button>
     <button data-tab="m" data-t="tab_m">Mapas (fishnet)</button>
     <button data-tab="a" data-t="tab_a">Método</button>
   </nav>
@@ -109,7 +149,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
       <div class="seg" id="q-dim"><button data-v="l" class="on" data-t="dim_l">Cobertura 1.1</button><button data-v="t" data-t="dim_t">Fundiário</button></div></label>
     <label><span data-t="f_terr">Território</span><select id="q-terr"></select></label>
     <label><span data-t="f_year">Ano</span><select id="q-year"></select></label>
-    <label><span data-t="f_period">Período</span><select id="q-period"></select></label>
+    <label><span data-t="f_from">De</span><select id="q-from"></select></label>
+    <label><span data-t="f_to">Até</span><select id="q-to"></select></label>
   </div>
   <div class="kpis" id="q-kpis"></div>
   <div class="grid2">
@@ -129,6 +170,17 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
   </div>
 </section>
 
+<!-- ================= Destaques ================= -->
+<section class="tab" id="tab-d">
+  <div class="filters">
+    <label><span data-t="f_terr">Território</span><select id="d-terr"></select></label>
+    <label><span data-t="f_year">Ano</span><select id="d-year"></select></label>
+    <label><span data-t="f_month">Mês</span><select id="d-month"></select></label>
+    <button class="btn pdfbtn" id="d-pdf" data-t="pdf">Exportar PDF</button>
+  </div>
+  <div id="sheets"></div>
+</section>
+
 <!-- ================= Mapas ================= -->
 <section class="tab" id="tab-m">
   <div class="filters">
@@ -138,13 +190,14 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
       <div class="seg" id="m-grp"><button data-v="g" class="on" data-t="grp_g">Agrupadas</button><button data-v="c" data-t="grp_c">Todas</button></div></label>
     <label><span data-t="f_uf">Estado</span><select id="m-uf"></select></label>
     <label><span data-t="f_year">Ano</span><select id="m-year"></select></label>
-    <label><span data-t="f_period">Período</span><select id="m-period"></select></label>
+    <label><span data-t="f_from">De</span><select id="m-from"></select></label>
+    <label><span data-t="f_to">Até</span><select id="m-to"></select></label>
     <label><span data-t="f_show">Mostrar</span>
       <div class="seg" id="m-mode"><button data-v="n" class="on" data-t="mode_n">Nº de fogos</button><button data-v="p" data-t="mode_p">vs ano anterior</button><button data-v="a" data-t="mode_a">vs média</button></div></label>
     <label id="m-ten-wrap" hidden><span data-t="f_ten">Camada fundiária</span><select id="m-ten"><option value="0" data-t="off">Desligada</option><option value="1" data-t="on">Ligada</option></select></label>
   </div>
-  <div class="card" style="padding:10px 14px">
-    <div class="scale" id="m-scale"></div>
+  <div class="card" style="padding:10px 14px" id="m-scale-card">
+    <div class="scale" id="m-scale" style="padding-right:230px"></div>
     <div class="note" id="m-note"></div>
   </div>
   <div class="maps" id="maps"></div>
@@ -165,6 +218,9 @@ const SEQ=['#FDE0D6','#FBB4A0','#F6826A','#E94030','#B42A1C','#7A1A10'];
 const SEQ_BINS=[1,2,4,7,11,21];            // lower bounds
 const DIV_NEG=['#2166AC','#67A9CF','#C6DBEF'],DIV_ZERO='#E3E3E3',DIV_POS=['#FCCFBD','#EF8A62','#B2182B'];
 const DIV_BINS=[1,3,6];                     // |delta| lower bounds
+const MONTHS_FULL={pt:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
+  en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  es:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']};
 const MONTHS={pt:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],
   en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
@@ -172,9 +228,9 @@ const UF_NAMES={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'
 
 // ---------------------------------------------------------------- i18n
 const T={
-pt:{title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
+pt:{tab_d:'Destaques',f_month:'Mês',pdf:'Exportar PDF',d_tag:'DESTAQUES',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fogos originados em {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. média {a}–{b}',d_native:'Origem em vegetação nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico do ano',d_peak_s:'{n} fogos · {p}% do acumulado',d_bars_m:'Fogos originados em {m}, por ano',d_bars_c:'Fogos originados de {r}, por ano',d_bars_s:'Número de fogos (eventos) com origem no período, {a}–{b}. Linha tracejada: média dos anos anteriores.',d_mix:'Cobertura no ponto de origem ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Outros',d_h1:'{cls} foi a principal origem dos fogos {place} em {w}',d_h1_none:'Nenhum fogo com origem {place} em {w}',d_h2:'A categoria {cls} concentrou {p}% das origens {place} em {w}',d_ten_t:'Origens por categoria fundiária',d_h3:'{mu} liderou as origens {place} em {w}; os 10 primeiros municípios somam {p}%',d_h3_uf:'{uf} liderou as origens no Brasil em {w}; os 10 primeiros estados somam {p}%',d_rank_mu:'Municípios com mais origens',d_rank_uf:'Estados com mais origens',d_rank_s:'Fogos originados em {w} e participação no total {place}.',d_nmu:'{n} municípios com ao menos uma origem no mês.',d_month:'Mês',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fonte: IPAM, a partir do MapBiomas Fogo (trajetória do fogo, origem = tempo relativo ≤ 0,1) e do MapBiomas Coleção 11 (cobertura, legenda 1.1); base fundiária IPAM. Dados até {last}.',dl_csv:'Baixar CSV',dl_png:'Baixar PNG',dl_all:'Todos os mapas',h_cls:'Classe',h_n:'Fogos',h_pct:'% do total',h_month:'Mês',h_year:'Ano',h_mu:'Município',h_uf:'UF',h_code:'Código IBGE',h_cell:'Célula',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Painel',h_ref:'Referência',h_diff:'Diferença',title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Dados de exemplo: números fictícios para revisar a página. Os dados reais entram quando as exportações do GEE terminarem.',
- f_dim:'Recorte',dim_l:'Cobertura 1.1',dim_t:'Fundiário',f_terr:'Território',f_year:'Ano',f_period:'Período',
+ f_dim:'Recorte',dim_l:'Cobertura 1.1',dim_t:'Fundiário',f_terr:'Território',f_year:'Ano',f_period:'Período',f_from:'De',f_to:'Até',
  f_lgrp:'Classes',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fogos',mode_p:'vs ano anterior',mode_a:'vs média',
  f_ten:'Camada fundiária',off:'Desligada',on:'Ligada',csv:'Baixar CSV',brasil:'Brasil',all_year:'Ano todo',octnov:'out + nov',
  k_fires:'Fogos originados',k_prev:'vs mesmo período de {y}',k_mean:'vs média {a}–{b}',k_top:'Principal origem',
@@ -188,9 +244,9 @@ pt:{title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet
  m_note_a:'Comparação com a média do mesmo período em {a}–{b}. Vermelho = acima da média; azul = abaixo.',
  m_nohist:'Sem anos anteriores para comparar neste período.',
  c0:'Por classe · {p} de {y}',c0s:'Fogos originados e participação no total',c3:'Municípios com mais origens',c3s:'{p} de {y} · todas as classes',k_mun:'Municípios com origem',k_cls2:'Principal categoria fundiária',k_cls1:'Principal cobertura',cell:'Célula',now:'Agora',prev:'Ano anterior',mean:'Média',diff:'Diferença'},
-en:{title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
+en:{tab_d:'Highlights',f_month:'Month',pdf:'Export PDF',d_tag:'HIGHLIGHTS',d_brasil:'Brazil',d_mon_y:'{m} {y}',d_k_month:'Fires originated in {w}',d_k_cum:'Cumulative {r} {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. {a}–{b} mean',d_native:'Origin in native vegetation',d_native_s:'{n}% native · {a}% anthropic',d_peak:'Peak of the year',d_peak_s:'{n} fires · {p}% of the cumulative',d_bars_m:'Fires originated in {m}, by year',d_bars_c:'Fires originated in {r}, by year',d_bars_s:'Number of fires (events) starting in the period, {a}–{b}. Dashed line: mean of earlier years.',d_mix:'Land cover at the origin ({w})',d_nat:'Natural',d_ant:'Anthropic',d_oth:'Other',d_h1:'{cls} was the main origin of fires {place} in {w}',d_h1_none:'No fire originated {place} in {w}',d_h2:'{cls} accounted for {p}% of the origins {place} in {w}',d_ten_t:'Origins by land-tenure category',d_h3:'{mu} led the origins {place} in {w}; the top 10 municipalities add up to {p}%',d_h3_uf:'{uf} led the origins in Brazil in {w}; the top 10 states add up to {p}%',d_rank_mu:'Municipalities with most origins',d_rank_uf:'States with most origins',d_rank_s:'Fires originated in {w} and share of the total {place}.',d_nmu:'{n} municipalities with at least one origin in the month.',d_month:'Month',d_cum:'Cumulative',d_share:'%',d_vs_py:'vs {y}',d_src:'Source: IPAM, from MapBiomas Fire (fire trajectory, origin = relative time ≤ 0.1) and MapBiomas Collection 11 (land cover, legend 1.1); IPAM land-tenure base. Data up to {last}.',dl_csv:'Download CSV',dl_png:'Download PNG',dl_all:'All maps',h_cls:'Class',h_n:'Fires',h_pct:'% of total',h_month:'Month',h_year:'Year',h_mu:'Municipality',h_uf:'State',h_code:'IBGE code',h_cell:'Cell',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Panel',h_ref:'Reference',h_diff:'Difference',title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
  demo:'Sample data: made-up numbers to review the page. Real data comes in when the GEE exports finish.',
- f_dim:'Breakdown',dim_l:'Land cover 1.1',dim_t:'Land tenure',f_terr:'Territory',f_year:'Year',f_period:'Period',
+ f_dim:'Breakdown',dim_l:'Land cover 1.1',dim_t:'Land tenure',f_terr:'Territory',f_year:'Year',f_period:'Period',f_from:'From',f_to:'To',
  f_lgrp:'Classes',grp_g:'Grouped',grp_c:'All',f_show:'Show',mode_n:'No. of fires',mode_p:'vs previous year',mode_a:'vs mean',
  f_ten:'Land-tenure layer',off:'Off',on:'On',csv:'Download CSV',brasil:'Brazil',all_year:'Whole year',octnov:'Oct + Nov',
  k_fires:'Fires originated',k_prev:'vs same period of {y}',k_mean:'vs mean {a}–{b}',k_top:'Main origin',
@@ -204,9 +260,9 @@ en:{title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'
  m_note_a:'Compared with the mean of the same period in {a}–{b}. Red = above the mean; blue = below.',
  m_nohist:'No earlier years to compare for this period.',
  c0:'By class · {p} {y}',c0s:'Fires originated and share of the total',c3:'Municipalities with most origins',c3s:'{p} {y} · all classes',k_mun:'Municipalities with origins',k_cls2:'Main land-tenure category',k_cls1:'Main land cover',cell:'Cell',now:'Now',prev:'Previous year',mean:'Mean',diff:'Difference'},
-es:{title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
+es:{tab_d:'Destacados',f_month:'Mes',pdf:'Exportar PDF',d_tag:'DESTACADOS',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fuegos originados en {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. promedio {a}–{b}',d_native:'Origen en vegetación nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico del año',d_peak_s:'{n} fuegos · {p}% del acumulado',d_bars_m:'Fuegos originados en {m}, por año',d_bars_c:'Fuegos originados de {r}, por año',d_bars_s:'Número de fuegos (eventos) con origen en el período, {a}–{b}. Línea discontinua: promedio de los años anteriores.',d_mix:'Cobertura en el punto de origen ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Otros',d_h1:'{cls} fue el principal origen de los fuegos {place} en {w}',d_h1_none:'Ningún fuego con origen {place} en {w}',d_h2:'La categoría {cls} concentró el {p}% de los orígenes {place} en {w}',d_ten_t:'Orígenes por categoría de tenencia',d_h3:'{mu} lideró los orígenes {place} en {w}; los 10 primeros municipios suman {p}%',d_h3_uf:'{uf} lideró los orígenes en Brasil en {w}; los 10 primeros estados suman {p}%',d_rank_mu:'Municipios con más orígenes',d_rank_uf:'Estados con más orígenes',d_rank_s:'Fuegos originados en {w} y participación en el total {place}.',d_nmu:'{n} municipios con al menos un origen en el mes.',d_month:'Mes',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fuente: IPAM, a partir de MapBiomas Fuego (trayectoria del fuego, origen = tiempo relativo ≤ 0,1) y MapBiomas Colección 11 (cobertura, leyenda 1.1); base de tenencia IPAM. Datos hasta {last}.',dl_csv:'Descargar CSV',dl_png:'Descargar PNG',dl_all:'Todos los mapas',h_cls:'Clase',h_n:'Fuegos',h_pct:'% del total',h_month:'Mes',h_year:'Año',h_mu:'Municipio',h_uf:'Estado',h_code:'Código IBGE',h_cell:'Celda',h_lon:'Longitud',h_lat:'Latitud',h_panel:'Panel',h_ref:'Referencia',h_diff:'Diferencia',title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Datos de ejemplo: números ficticios para revisar la página. Los datos reales llegan cuando terminen las exportaciones de GEE.',
- f_dim:'Desglose',dim_l:'Cobertura 1.1',dim_t:'Tenencia',f_terr:'Territorio',f_year:'Año',f_period:'Período',
+ f_dim:'Desglose',dim_l:'Cobertura 1.1',dim_t:'Tenencia',f_terr:'Territorio',f_year:'Año',f_period:'Período',f_from:'Desde',f_to:'Hasta',
  f_lgrp:'Clases',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fuegos',mode_p:'vs año anterior',mode_a:'vs promedio',
  f_ten:'Capa de tenencia',off:'Apagada',on:'Encendida',csv:'Descargar CSV',brasil:'Brasil',all_year:'Año completo',octnov:'oct + nov',
  k_fires:'Fuegos originados',k_prev:'vs mismo período de {y}',k_mean:'vs promedio {a}–{b}',k_top:'Origen principal',
@@ -227,11 +283,14 @@ const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
 // ---------------------------------------------------------------- state
 let D=null,FN=null;
-const S={q:{dim:'l',terr:'BR',year:null,period:'all'},m:{uf:null,dim:'l',grp:'g',year:null,period:'10-11',mode:'n',ten:'0'}};
-let tab=location.hash==='#mapas'?'m':location.hash==='#metodo'?'a':'q';
+const S={d:{terr:null,year:null,month:null},q:{dim:'l',terr:'BR',year:null,period:'1-12'},m:{uf:null,dim:'l',grp:'g',year:null,period:'10-11',mode:'n',ten:'0'}};
+let tab=location.hash==='#mapas'?'m':location.hash==='#metodo'?'a':location.hash==='#destaques'?'d':'q';
 
-function periodMonths(p){if(p==='all')return[1,2,3,4,5,6,7,8,9,10,11,12];return p.split('-').map(Number);}
-function periodLabel(p){const M=MONTHS[LANG];if(p==='all')return t('all_year');if(p==='10-11')return t('octnov');return M[+p-1];}
+// a period is a month range "a-b" (inclusive), e.g. '1-12', '3-8', '9-9'
+function periodAB(p){const[a,b]=String(p).split('-').map(Number);return[a,b||a];}
+function periodMonths(p){const[a,b]=periodAB(p);const r=[];for(let m=a;m<=b;m++)r.push(m);return r;}
+function periodLabel(p){const M=MONTHS[LANG],[a,b]=periodAB(p);if(a===1&&b===12)return t('all_year');if(a===b)return M[a-1];return M[a-1]+'–'+M[b-1];}
+function periodSlug(p){const[a,b]=periodAB(p),M=MONTHS.pt;if(a===1&&b===12)return'ano';if(a===b)return M[a-1];return M[a-1]+'-'+M[b-1];}
 function classNames(dim){return dim==='l'?D.meta.lulc:D.meta.tenure;}
 function classColor(dim,c){return dim==='l'?LULC_COLORS[c]:TENURE_COLORS[c];}
 let PRESENT={l:new Set(),t:new Set()};
@@ -265,7 +324,32 @@ function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textCont
 
 // ---------------------------------------------------------------- Quantitativos
 let C1=null,C2=null,TBL_ROWS=[],TBL_SORT={i:-1,d:-1};
-function periodOptions(){return [['all',t('all_year')],['10-11',t('octnov')]].concat(MONTHS[LANG].map((m,i)=>[String(i+1),m]));}
+// ---------------------------------------------------------------- downloads (CSV + PNG for every chart and map)
+const EXP={};   // id -> () => ({file, rows})
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='number'?String(v):`"${String(v).replace(/"/g,'""')}"`)).join(',')).join('\r\n');}
+function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
+function baseQ(){const q=S.q;return [q.terr,q.dim==='l'?'cobertura':'fundiario',q.year,periodSlug(q.period)];}
+function baseM(){const m=S.m;return [m.uf,m.dim==='l'?(m.grp==='g'?'cobertura-grupos':'cobertura'):'fundiario',m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
+async function savePNG(el,file){
+  const c=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,logging:false,
+    ignoreElements:e=>!!(e.classList&&(e.classList.contains('dl')||e.classList.contains('leaflet-control-container')))});
+  await new Promise(ok=>c.toBlob(b=>{saveBlob(b,file+'.png');ok();},'image/png'));}
+function addDL(host,id,target,where){
+  (where||host).querySelectorAll(':scope > .dl').forEach(x=>x.remove());
+  const d=document.createElement('span');d.className='dl';
+  d.innerHTML=`<button type="button" data-k="csv" title="${t('dl_csv')}">CSV</button><button type="button" data-k="png" title="${t('dl_png')}">PNG</button>`;
+  (where||host).appendChild(d);
+  d.onclick=async e=>{const k=e.target.dataset.k;if(!k||!EXP[id])return;const x=EXP[id]();
+    if(k==='csv'){saveBlob(new Blob([toCSV(x.rows)],{type:'text/csv;charset=utf-8'}),x.file+'.csv');return;}
+    e.target.disabled=true;try{await savePNG(target||host,x.file);}catch(err){alert('PNG: '+err);}finally{e.target.disabled=false;}};
+  return d;
+}
+function monthOptions(){return MONTHS_FULL[LANG].map((m,i)=>[String(i+1),m]);}
+function rangeSelects(pre,obj,render){const f=document.getElementById(pre+'-from'),to=document.getElementById(pre+'-to');
+  const[a,b]=periodAB(obj.period);opts(f,monthOptions(),String(a));opts(to,monthOptions(),String(b));
+  f.onchange=()=>{let x=+f.value,y=+to.value;if(x>y){y=x;to.value=String(y);}obj.period=x+'-'+y;render();};
+  to.onchange=()=>{let x=+f.value,y=+to.value;if(y<x){x=y;f.value=String(x);}obj.period=x+'-'+y;render();};}
 function renderQ(){
   const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period),cls=classOrder(dim),names=classNames(dim);
   const ys=yearsAvail(),pl=periodLabel(q.period);
@@ -336,6 +420,12 @@ function renderQ(){
   let head=[q.terr==='BR'?t('name_uf'):t('name_mu')].concat(cls.filter((_,j)=>keepCols[j]).map(c=>names[c]),[t('total'),'Δ '+(y-1)]);
   if(!prevOk){head=head.slice(0,-1);TBL_ROWS=TBL_ROWS.map(r=>r.slice(0,-1));}
   prevOkT=prevOk;TBL_SORT={i:head.length-(prevOk?2:1),d:-1};drawTable(head);
+  // downloads
+  EXP['q-c0']=()=>({file:fname(...baseQ(),'por-classe'),rows:[[t('h_cls'),t('h_n'),t('h_pct')]].concat(byCls.map(([c,v])=>[names[c],v,n?+(v/n*100).toFixed(2):0]))});
+  EXP['q-c3']=()=>({file:fname(...baseQ(),'municipios'),rows:[[t('h_code'),t('h_mu'),t('h_uf'),t('h_n')]].concat(muSorted.map(([code,v])=>[code,D.muni_names[code][0],D.muni_names[code][1],v]))});
+  EXP['q-c1']=()=>({file:fname(...baseQ(),'mensal'),rows:[[t('h_year'),t('h_month')].concat(cls.map(c=>names[c]),[t('total')])].concat(mAvail.map((m,i)=>[y,M[m-1]].concat(ds1.map(d=>d.data[i]),[ds1.reduce((a,d)=>a+d.data[i],0)])))});
+  EXP['q-c2']=()=>({file:fname(...baseQ(),'anual'),rows:[[t('h_year')].concat(cls.map(c=>names[c]),[t('total')])].concat(ys2.map((v,i)=>[v].concat(ds2.map(d=>d.data[i]),[ds2.reduce((a,d)=>a+d.data[i],0)])))});
+  for(const id of ['q-c0','q-c3','q-c1','q-c2']){const card=document.getElementById(id).closest('.card');addDL(card,id,card);}
 }
 let prevOkT=true;
 function drawTable(head){
@@ -347,7 +437,7 @@ function drawTable(head){
   document.getElementById('q-csv').onclick=()=>{const lines=[head].concat(rows.map(r=>r.map((v,j)=>(prevOkT&&j===r.length-1)?(v==null?'':v.toFixed(1)):v)));
     const csv=lines.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));
-    a.download=`origem_fogo_${S.q.terr}_${S.q.dim==='l'?'cobertura':'fundiario'}_${S.q.year}_${S.q.period}.csv`;a.click();};
+    a.download=fname(...baseQ(),'tabela')+'.csv';a.click();};
 }
 function chart(id,old,labels,datasets){
   if(old)old.destroy();
@@ -358,6 +448,105 @@ function chart(id,old,labels,datasets){
       scales:{x:{stacked:true,grid:{display:false},ticks:{font:{family:'Montserrat'}}},
         y:{stacked:true,grid:{color:'#F0F0F0'},border:{display:false},ticks:{font:{family:'Montserrat'},callback:v=>fmt(v)}}},
       datasets:{bar:{maxBarThickness:42,categoryPercentage:.8}}}});
+}
+
+// ---------------------------------------------------------------- Destaques
+const UF_PREP={AC:'no',AL:'em',AM:'no',AP:'no',BA:'na',CE:'no',DF:'no',ES:'no',GO:'em',MA:'no',MG:'em',MS:'em',MT:'em',PA:'no',PB:'na',PE:'em',PI:'no',PR:'no',RJ:'no',RN:'no',RO:'em',RR:'em',RS:'no',SC:'em',SE:'em',SP:'em',TO:'no'};
+const GRP={nat:[1,2,3,4],ant:[5,6,7,8,9],oth:[0,10]},GRP_COL={nat:'#1F8D49',ant:'#E0A526',oth:'#BDBDBD'};
+let DC=[];
+function dMonthOpts(){const y=+S.d.year,ms=[...Array(12).keys()].map(i=>i+1).filter(m=>hasMonth(y,m));
+  if(!ms.includes(+S.d.month))S.d.month=String(ms.at(-1));
+  opts(document.getElementById('d-month'),ms.map(m=>[String(m),MONTHS_FULL[LANG][m-1]]),S.d.month);}
+function dPlace(terr){if(terr==='BR')return LANG==='pt'?'no Brasil':LANG==='es'?'en Brasil':'in Brazil';
+  const n=UF_NAMES[terr]||terr;return LANG==='pt'?`${UF_PREP[terr]||'em'} ${n}`:LANG==='es'?`en ${n}`:`in ${n}`;}
+function dWhen(m,y){const n=MONTHS_FULL[LANG][m-1];return t('d_mon_y',{m:LANG==='en'?n:n.toLowerCase(),y});}
+function dDelta(n,ref,label){
+  if(ref==null)return `<div class="kd"><span style="color:var(--muted)">—</span> ${label}</div>`;
+  if(ref===0)return `<div class="kd"><span style="color:var(--muted)">—</span> ${label} <small>(${fmt(n)} vs 0)</small></div>`;
+  const p=(n-ref)/ref*100,a=n-ref,up=p>0;
+  return `<div class="kd"><span class="${up?'up':'dn'}"><b>${up?'▲ +':'▼ −'}${Math.abs(p).toFixed(0)}%</b></span> ${label} <small>(${a>=0?'+':'−'}${fmt(Math.abs(a))} ${t('fires')})</small></div>`;}
+function bar100(parts,thin){const s=parts.reduce((a,p)=>a+p.v,0)||1;
+  return `<div class="bar100${thin?' thin':''}">`+parts.filter(p=>p.v>0).map(p=>{const pc=p.v/s*100;const lt=/^#(F|E[0-9A-F]|D[5-9A-F])/i.test(p.c);
+    return `<span class="${lt?'lt':''}" style="width:${pc}%;background:${p.c}" title="${p.l}: ${fmt(p.v)} (${pc.toFixed(1)}%)">${pc>=7?Math.round(pc)+'%':''}</span>`;}).join('')+'</div>';}
+function lg100(parts){return `<div class="lg100">`+parts.filter(p=>p.v>0).map(p=>`<span><i style="background:${p.c}"></i>${p.l}</span>`).join('')+'</div>';}
+const meanLine={id:'meanLine',afterDatasetsDraw(ch){const v=ch.options.plugins.meanLine?.v;if(v==null)return;const {ctx,chartArea:a,scales:{y}}=ch,py=y.getPixelForValue(v);
+  ctx.save();ctx.strokeStyle='#555';ctx.setLineDash([5,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='600 10.5px Montserrat';ctx.textAlign='left';const lb=ch.options.plugins.meanLine.label,tw=ctx.measureText(lb).width;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(a.left+2,py-15,tw+6,13);ctx.fillStyle='#444';ctx.fillText(lb,a.left+5,py-5);ctx.restore();}};
+const barLabels={id:'barLabels',afterDatasetsDraw(ch){const {ctx}=ch,m=ch.getDatasetMeta(0);ctx.save();ctx.font='700 10.5px Montserrat';ctx.textAlign='center';ctx.fillStyle='#1F1F1F';
+  m.data.forEach((b,i)=>{const v=ch.data.datasets[0].data[i];if(v!=null)ctx.fillText(fmt(v),b.x,b.y-4);});ctx.restore();}};
+function yearBars(canvas,years,vals,y,mean){
+  return new Chart(canvas,{type:'bar',data:{labels:years.map(String),datasets:[{data:vals,backgroundColor:years.map(v=>v===y?'#E94030':'#BDBDBD'),borderRadius:2,maxBarThickness:38}]},
+    plugins:[meanLine,barLabels],options:{maintainAspectRatio:false,animation:false,layout:{padding:{top:16}},
+      plugins:{legend:{display:false},meanLine:{v:mean,label:mean==null?'':(LANG==='en'?'mean ':LANG==='es'?'promedio ':'média ')+fmt(mean)},
+        tooltip:{callbacks:{label:i=>` ${fmt(i.raw)} ${t('fires')}`}}},
+      scales:{x:{grid:{display:false},ticks:{font:{family:'Montserrat',size:11}}},y:{beginAtZero:true,grid:{color:'#F0F0F0'},border:{display:false},ticks:{font:{family:'Montserrat',size:10},callback:v=>fmt(v)}}}}});}
+function sheet(i,N,when,body,id){
+  return `<article class="sheet" id="${id}"><div class="sheet-h"><img src="logos/ipam.png" alt="IPAM"><span class="tag">${t('d_tag')}</span><span class="when">${when}</span></div>
+    <div class="sheet-b">${body}</div><div class="srcline"><span>${t('d_src',{last:dWhen(+D.meta.months.at(-1).slice(5),D.meta.months.at(-1).slice(0,4))})}</span><b>${i}/${N}</b></div></article>`;}
+function renderD(){
+  if(!D)return;DC.forEach(c=>c.destroy());DC=[];
+  const terr=S.d.terr,y=+S.d.year,m=+S.d.month,ys=yearsAvail(),place=dPlace(terr),when=dWhen(m,y);
+  const MF=MONTHS_FULL[LANG],M=MONTHS[LANG],L=D.meta.lulc,TN=D.meta.tenure;
+  const cum=[...Array(m).keys()].map(i=>i+1),rng=m===1?M[0]:`${M[0]}–${M[m-1]}`;
+  const blk=months=>{const l=sumUF(terr,y,months,'l'),tn=sumUF(terr,y,months,'t'),n=tot(l);
+    const prev=hasPeriod(y-1,months)?tot(sumUF(terr,y-1,months,'l')):null;
+    const hist=ys.filter(v=>v<y&&hasPeriod(v,months)),mean=hist.length?hist.reduce((a,v)=>a+tot(sumUF(terr,v,months,'l')),0)/hist.length:null;
+    const yy=ys.filter(v=>v<=y&&hasPeriod(v,months)),series=yy.map(v=>tot(sumUF(terr,v,months,'l')));
+    const g=k=>GRP[k].reduce((a,c)=>a+(l[c]||0),0);
+    return {l,tn,n,prev,hist,mean,yy,series,nat:g('nat'),ant:g('ant'),oth:g('oth')};};
+  const A=blk([m]),B=blk(cum);
+  // peak month of the year (Jan..m)
+  let pk=null;for(const mo of cum){const v=tot(sumUF(terr,y,[mo],'l'));if(!pk||v>pk.v)pk={m:mo,v};}
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const top=Object.entries(A.l).sort((a,b)=>b[1]-a[1])[0];
+  const h1=A.n&&top?t('d_h1',{cls:L[top[0]],place,w:when}):t('d_h1_none',{place,w:when});
+  const kb=(X,label,side,vsw,canvasId,btitle)=>`<div><div class="kbox"><div><div class="kl">${label}</div><div class="kbig">${fmt(X.n)}<small>${t('fires')}</small></div>
+      ${dDelta(X.n,X.prev,t('d_vs_prev',{w:vsw}))}${dDelta(X.n,X.mean,X.hist.length?t('d_vs_mean',{a:X.hist[0],b:X.hist.at(-1)}):'—')}</div>${side}</div>
+    <div class="ctitle">${btitle}</div><div class="csub">${t('d_bars_s',{a:X.yy[0]??'',b:X.yy.at(-1)??''})}</div><div class="ychart"><canvas id="${canvasId}"></canvas></div>
+    <div class="ctitle">${t('d_mix',{w:canvasId==='d-c1'?when:rng+' '+y})}</div>
+    ${bar100([{l:t('d_nat'),c:GRP_COL.nat,v:X.nat},{l:t('d_ant'),c:GRP_COL.ant,v:X.ant},{l:t('d_oth'),c:GRP_COL.oth,v:X.oth}])}
+    ${bar100(classOrder('l').map(c=>({l:L[c],c:LULC_COLORS[c],v:X.l[c]||0})),true)}
+    ${lg100(classOrder('l').map(c=>({l:L[c],c:LULC_COLORS[c],v:X.l[c]||0})))}</div>`;
+  const sideA=`<div class="kside"><div class="kl">${t('d_native')}</div><div class="kv">${pct(A.nat,A.n)}%</div><div class="ks">${t('d_native_s',{n:pct(A.nat,A.n),a:pct(A.ant,A.n)})}</div></div>`;
+  const sideB=pk&&B.n?`<div class="kside"><div class="kl">${t('d_peak')}</div><div class="kv">${MF[pk.m-1]}</div><div class="ks">${t('d_peak_s',{n:fmt(pk.v),p:pct(pk.v,B.n)})}</div></div>`:'';
+  const s1=`<div class="kicker">${terr==='BR'?t('d_brasil'):UF_NAMES[terr]}</div><h2 class="headline">${h1}</h2>
+    <div class="cols2">${kb(A,t('d_k_month',{w:when}),sideA,dWhen(m,y-1),'d-c1',t('d_bars_m',{m:LANG==='en'?MF[m-1]:MF[m-1].toLowerCase()}))}
+    ${kb(B,t('d_k_cum',{r:rng,y}),sideB,`${rng} ${y-1}`,'d-c2',t('d_bars_c',{r:rng}))}</div>`;
+  // sheet 2: land tenure
+  const tcls=Object.keys(TN).map(Number);const ttop=Object.entries(A.tn).sort((a,b)=>b[1]-a[1])[0];
+  const prevT=hasPeriod(y-1,[m])?sumUF(terr,y-1,[m],'t'):null;
+  const h2=ttop&&A.n?t('d_h2',{cls:TN[ttop[0]],p:pct(ttop[1],A.n),place,w:when}):t('d_h1_none',{place,w:when});
+  const tp=X=>tcls.map(c=>({l:TN[c],c:TENURE_COLORS[c],v:X.tn[c]||0}));
+  const trow=c=>{const a=A.tn[c]||0,b=B.tn[c]||0,pv=prevT?(prevT[c]||0):null;const d=pv==null||!pv?'—':`<span class="${a>pv?'up':'dn'}">${a>pv?'▲ +':'▼ −'}${Math.abs((a-pv)/pv*100).toFixed(0)}%</span>`;
+    return `<tr><td><i style="background:${TENURE_COLORS[c]}"></i>${TN[c]}</td><td>${fmt(a)}</td><td>${pct(a,A.n)}%</td><td>${d}</td><td>${fmt(b)}</td><td>${pct(b,B.n)}%</td></tr>`;};
+  const s2=`<div class="kicker">${t('d_ten_t')}</div><h2 class="headline">${h2}</h2>
+    <div class="cols2"><div><div class="ctitle">${when}</div>${bar100(tp(A))}${lg100(tp(A))}</div><div><div class="ctitle">${rng} ${y}</div>${bar100(tp(B))}${lg100(tp(B))}</div></div>
+    <table class="tlist"><thead><tr><td></td><td>${t('d_month')}</td><td>%</td><td>${t('d_vs_py',{y:y-1})}</td><td>${t('d_cum')}</td><td>%</td></tr></thead><tbody>${tcls.sort((a,b)=>(A.tn[b]||0)-(A.tn[a]||0)).map(trow).join('')}</tbody></table>`;
+  // sheet 3: ranking (municipalities; states too for Brazil)
+  const mu={},muc={};for(const code in D.muni_names){if(terr!=='BR'&&D.muni_names[code][1]!==terr)continue;
+    for(const[mo,dd,c,k] of IDX_MU[`${code}|${y}`]||[]){if(dd!=='l')continue;if(mo===m)mu[code]=(mu[code]||0)+k;if(mo<=m)muc[code]=(muc[code]||0)+k;}}
+  const muS=Object.entries(mu).sort((a,b)=>b[1]-a[1]),top10=muS.slice(0,10),p10=pct(top10.reduce((a,r)=>a+r[1],0),A.n);
+  const hb=(rows,name,total)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="hbars">`+rows.map(([k,v])=>`<div class="nm">${name(k)}</div><div class="tr"><b style="width:${v/mx*100}%;background:var(--red)"></b></div><div class="vl"><strong>${fmt(v)}</strong> · ${pct(v,total)}%</div>`).join('')+'</div>';};
+  const muName=c=>D.muni_names[c][0]+(terr==='BR'?' ('+D.muni_names[c][1]+')':'');
+  let s3,ufS=[];
+  if(terr==='BR'){ufS=Object.keys(UF_NAMES).map(u=>[u,tot(sumUF(u,y,[m],'l'))]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+    const u10=pct(ufS.slice(0,10).reduce((a,r)=>a+r[1],0),A.n);
+    s3=`<div class="kicker">${t('d_rank_uf')}</div><h2 class="headline">${ufS.length?t('d_h3_uf',{uf:UF_NAMES[ufS[0][0]],w:when,p:u10}):t('d_h1_none',{place,w:when})}</h2>
+      <div class="cols2"><div><div class="ctitle">${t('d_rank_uf')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(ufS.slice(0,10),u=>UF_NAMES[u],A.n)}</div>
+      <div><div class="ctitle">${t('d_rank_mu')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(top10,muName,A.n)}<div class="csub" style="margin-top:8px">${t('d_nmu',{n:fmt(muS.length)})}</div></div></div>`;}
+  else s3=`<div class="kicker">${t('d_rank_mu')}</div><h2 class="headline">${top10.length?t('d_h3',{mu:D.muni_names[top10[0][0]][0],place,w:when,p:p10}):t('d_h1_none',{place,w:when})}</h2>
+      <div class="ctitle">${t('d_rank_mu')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(top10,muName,A.n)}<div class="csub" style="margin-top:8px">${t('d_nmu',{n:fmt(muS.length)})}</div>`;
+  const W=when.toUpperCase();
+  document.getElementById('sheets').innerHTML=sheet(1,3,W,s1,'d-s1')+sheet(2,3,W,s2,'d-s2')+sheet(3,3,W,s3,'d-s3');
+  DC.push(yearBars(document.getElementById('d-c1'),A.yy,A.series,y,A.mean),yearBars(document.getElementById('d-c2'),B.yy,B.series,y,B.mean));
+  // downloads
+  const base=['destaques',terr,y,MONTHS.pt[m-1]];
+  EXP['d-s1']=()=>({file:fname(...base,'1-resumo'),rows:[[t('h_year'),t('d_month')+' ('+M[m-1]+')',t('d_cum')+' ('+rng+')']].concat(ys.filter(v=>v<=y).map(v=>[v,hasPeriod(v,[m])?tot(sumUF(terr,v,[m],'l')):null,hasPeriod(v,cum)?tot(sumUF(terr,v,cum,'l')):null]))
+    .concat([[],[t('h_cls'),t('d_month'),t('d_cum')]],classOrder('l').map(c=>[L[c],A.l[c]||0,B.l[c]||0]),[[t('d_nat'),A.nat,B.nat],[t('d_ant'),A.ant,B.ant],[t('d_oth'),A.oth,B.oth]])});
+  EXP['d-s2']=()=>({file:fname(...base,'2-fundiario'),rows:[[t('h_cls'),t('d_month'),'%',t('d_vs_py',{y:y-1}),t('d_cum'),'%']].concat(Object.keys(TN).map(Number).map(c=>[TN[c],A.tn[c]||0,pct(A.tn[c]||0,A.n),prevT?(prevT[c]||0):null,B.tn[c]||0,pct(B.tn[c]||0,B.n)]))});
+  EXP['d-s3']=()=>({file:fname(...base,'3-ranking'),rows:[[t('h_code'),t('h_mu'),t('h_uf'),t('d_month'),'%',t('d_cum')]].concat(Object.keys(muc).sort((a,b)=>(mu[b]||0)-(mu[a]||0)||muc[b]-muc[a]).map(c=>[c,D.muni_names[c][0],D.muni_names[c][1],mu[c]||0,pct(mu[c]||0,A.n),muc[c]]))
+    .concat(terr==='BR'?[[],[t('h_uf'),t('d_month'),'%']].concat(ufS.map(([u,v])=>[UF_NAMES[u],v,pct(v,A.n)])):[])});
+  for(const id of ['d-s1','d-s2','d-s3']){const el=document.getElementById(id);addDL(el,id,el);}
 }
 
 // ---------------------------------------------------------------- Mapas
@@ -403,7 +592,7 @@ function renderM(){
     `<span style="background:${DIV_ZERO}">0</span>`+DIV_POS.map((c,i)=>`<span style="background:${c};color:${i>0?'#fff':'#1F1F1F'}">${i===2?'≥ +6':'+'+lab[2-i]}</span>`).join('');}
   document.getElementById('m-note').textContent=noRef?t('m_nohist'):mode==='n'?t('m_note_n'):mode==='p'?t('m_note_p',{y:y-1}):t('m_note_a',{a:hist[0],b:hist.at(-1)});
   // maps
-  const box=document.getElementById('maps');const panels=mapPanels();
+  const box=document.getElementById('maps');const panels=mapPanels();const ALLROWS=[];const refH=mode==='n'?[]:[t('h_ref'),t('h_diff')];
   const keep=MAPS[0]?{c:MAPS[0].getCenter(),z:MAPS[0].getZoom()}:null;
   MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';
   const cells=FN.cells,cm=FN.cell_m,P=L.CRS.EPSG3857;
@@ -417,7 +606,7 @@ function renderM(){
     box.appendChild(div);
     const map=L.map(div.querySelector('.m'),{preferCanvas:true,zoomSnap:.25,attributionControl:idx===0});
     if(keep)map.setView(keep.c,keep.z,{animate:false});else map.fitBounds(fullB,{animate:false});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:12}).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:12,crossOrigin:'anonymous'}).addTo(map);
     const ov=(D.meta.tenure_overlays||{})[m.uf];
     if(m.ten==='1'&&ov){const o=ov;L.imageOverlay(o.png,o.bounds,{opacity:.45}).addTo(map);}
     const vals=new Map();
@@ -425,12 +614,12 @@ function renderM(){
     for(const row of cells){const per=row.at(-1);let ix=row[0],iy=row[1],mx=0,my=0;
       if(HEX){const pt=L.CRS.EPSG3857.project(L.latLng(row[2],row[1]));mx=pt.x;my=pt.y;ix=String(row[0]);iy='';}
       const n=cellCount(per,y,months,dim,pn.cls);total+=n;
-      let col,info;
+      let col,info,ref=null;
       if(mode==='n'){if(!n)continue;col=seqColor(n);info=`${t('now')}: <b>${n}</b>`;}
-      else{if(noRef)continue;const ref=mode==='p'?cellCount(per,y-1,months,dim,pn.cls):hist.reduce((a,v)=>a+cellCount(per,v,months,dim,pn.cls),0)/hist.length;
+      else{if(noRef)continue;ref=mode==='p'?cellCount(per,y-1,months,dim,pn.cls):hist.reduce((a,v)=>a+cellCount(per,v,months,dim,pn.cls),0)/hist.length;
         if(!n&&!ref)continue;const d=n-ref;col=divColor(d);
         info=`${t('now')}: <b>${n}</b><br>${mode==='p'?t('prev'):t('mean')}: ${mode==='p'?ref:ref.toFixed(1)}<br>${t('diff')}: <b>${d>0?'+':''}${mode==='p'?d:d.toFixed(1)}</b>`;}
-      vals.set(HEX?ix:ix+','+iy,{ix,iy,col,info,hex:HEX,mx,my});
+      vals.set(HEX?ix:ix+','+iy,{ix,iy,col,info,hex:HEX,mx,my,n,ref});
     }
     const list=[...vals.values()];
     new FishnetLayer({list,cm}).addTo(map);
@@ -442,8 +631,17 @@ function renderM(){
       if(v)showTip(e.originalEvent,`<b>${pn.name}</b><br>${v.info}`);else hideTip();});
     map.on('mouseout',hideTip);
     div.querySelector('small').textContent=fmt(total)+' '+t('fires');
+    const cellRows=list.map(v=>{const g=v.hex?P.unproject(L.point(v.mx,v.my)):P.unproject(L.point((+v.ix+.5)*cm,(+v.iy+.5)*cm));
+      return [v.hex?v.ix:v.ix+'_'+v.iy,+g.lng.toFixed(5),+g.lat.toFixed(5),v.n].concat(mode==='n'?[]:[+v.ref.toFixed(2),+(v.n-v.ref).toFixed(2)]);});
+    cellRows.forEach(r=>ALLROWS.push([pn.name].concat(r)));
+    const mid='m-'+idx;EXP[mid]=()=>({file:fname(...baseM(),pn.name),rows:[[t('h_cell'),t('h_lon'),t('h_lat'),t('h_n')].concat(refH)].concat(cellRows)});
+    const h3=div.querySelector('h3');const sp=document.createElement('span');sp.style.display='inline-flex';sp.style.alignItems='center';
+    h3.appendChild(sp);sp.appendChild(h3.querySelector('small'));addDL(div,mid,div,sp);
     MAPS.push(map);
   });
+  EXP['m-all']=()=>({file:fname(...baseM(),'todos'),rows:[[t('h_panel'),t('h_cell'),t('h_lon'),t('h_lat'),t('h_n')].concat(refH)].concat(ALLROWS)});
+  {const sc=document.getElementById('m-scale-card');const d=addDL(sc,'m-all',document.getElementById('tab-m'));
+   d.insertAdjacentHTML('afterbegin',`<b style="font-size:11px;color:var(--muted);margin-right:4px">${t('dl_all')}</b>`);}
   // initial view: extent of the cells; then keep maps in sync
   let syncing=false;MAPS.forEach(a=>a.on('move',()=>{if(syncing)return;syncing=true;MAPS.forEach(b=>{if(b!==a)b.setView(a.getCenter(),a.getZoom(),{animate:false});});syncing=false;}));
 }
@@ -474,19 +672,22 @@ function renderAbout(){
 // ---------------------------------------------------------------- boot
 function setTab(k){tab=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+k));
-  history.replaceState(null,'',location.pathname+location.search+(k==='m'?'#mapas':k==='a'?'#metodo':''));
-  if(k==='m'){renderM();}}
+  history.replaceState(null,'',location.pathname+location.search+(k==='m'?'#mapas':k==='a'?'#metodo':k==='d'?'#destaques':''));
+  if(k==='m'){renderM();}if(k==='d'){renderD();}}
 function fillFilters(){
   const ys=yearsAvail(),last=ys.at(-1);
   if(S.q.year==null){S.q.year=String(last);S.m.year=String(last);
     const ufs=[...new Set(D.state_month.map(r=>r[0]))];if(ufs.length===1&&UF_NAMES[ufs[0]])S.q.terr=ufs[0];
-    if(!hasPeriod(last,[10,11])){const lm=+D.meta.months.at(-1).slice(5);S.m.period=String(lm);}}
+    if(!hasPeriod(last,[10,11])){const lm=+D.meta.months.at(-1).slice(5);S.m.period=lm+'-'+lm;}}
   opts(document.getElementById('q-terr'),[['BR',t('brasil')]].concat(Object.keys(UF_NAMES).map(u=>[u,UF_NAMES[u]])),S.q.terr);
   opts(document.getElementById('q-year'),ys.map(v=>[v,v]),S.q.year);
-  opts(document.getElementById('q-period'),periodOptions(),S.q.period);
+  rangeSelects('q',S.q,renderQ);
+  if(S.d.year==null){const lm=D.meta.months.at(-1);S.d.year=lm.slice(0,4);S.d.month=String(+lm.slice(5));S.d.terr=S.q.terr;}
+  opts(document.getElementById('d-terr'),[['BR',t('brasil')]].concat(Object.keys(UF_NAMES).map(u=>[u,UF_NAMES[u]])),S.d.terr);
+  opts(document.getElementById('d-year'),ys.map(v=>[v,v]),S.d.year);dMonthOpts();
   opts(document.getElementById('m-uf'),(D.meta.fishnet.ufs||[]).map(u=>[u,UF_NAMES[u]||u]),S.m.uf);
   opts(document.getElementById('m-year'),ys.map(v=>[v,v]),S.m.year);
-  opts(document.getElementById('m-period'),periodOptions().filter(o=>o[0]!=='all'),S.m.period);
+  rangeSelects('m',S.m,renderM);
   document.getElementById('m-ten').value=S.m.ten;
 }
 async function boot(){
@@ -498,13 +699,15 @@ async function boot(){
   seg('q-dim','dim',S.q,renderQ);seg('m-dim','dim',S.m,renderM);seg('m-grp','grp',S.m,renderM);seg('m-mode','mode',S.m,renderM);
   document.getElementById('q-terr').onchange=e=>{S.q.terr=e.target.value;renderQ();};
   document.getElementById('q-year').onchange=e=>{S.q.year=e.target.value;renderQ();};
-  document.getElementById('q-period').onchange=e=>{S.q.period=e.target.value;renderQ();};
   document.getElementById('m-year').onchange=e=>{S.m.year=e.target.value;renderM();};
-  document.getElementById('m-period').onchange=e=>{S.m.period=e.target.value;renderM();};
   document.getElementById('m-ten').onchange=e=>{S.m.ten=e.target.value;renderM();};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  document.getElementById('d-terr').onchange=e=>{S.d.terr=e.target.value;renderD();};
+  document.getElementById('d-year').onchange=e=>{S.d.year=e.target.value;dMonthOpts();renderD();};
+  document.getElementById('d-month').onchange=e=>{S.d.month=e.target.value;renderD();};
+  document.getElementById('d-pdf').onclick=()=>{if(tab!=='d')setTab('d');setTimeout(()=>window.print(),300);};
   document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;const u=new URL(location);u.searchParams.set('lang',LANG);history.replaceState(null,'',u);
-    applyLang();fillFilters();renderQ();renderAbout();if(tab==='m')renderM();});
+    applyLang();fillFilters();renderQ();renderAbout();if(tab==='m')renderM();if(tab==='d')renderD();});
   renderQ();renderAbout();setTab(tab);
 }
 boot().catch(e=>{document.querySelector('main').innerHTML=`<div class="card">Erro ao carregar os dados: ${e}</div>`;});
