@@ -67,7 +67,9 @@ HEX_WIDTH_M = 2257.0
 # Override with the HEX_WIDTH_M environment variable.
 
 
-def main(paths, out=HERE / 'app' / 'data', munis_csv=None, note=None, overlays=None):
+def main(paths, out=HERE / 'app' / 'data', munis_csv=None, note=None, overlays=None, tables=HERE / 'tables'):
+    Path(out).mkdir(parents=True, exist_ok=True)
+    Path(tables).mkdir(parents=True, exist_ok=True)
     frames = [read(p) for p in paths]
     grid = any('hex_id' in f.columns or 'ix' in f.columns for f in frames)
     df = aggregate.load_grid(frames) if grid else aggregate.load_points(frames)
@@ -86,7 +88,7 @@ def main(paths, out=HERE / 'app' / 'data', munis_csv=None, note=None, overlays=N
         d = json.loads(f.read_text(encoding='utf-8'))
         d['meta']['note'] = note
         f.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    aggregate.write_csv_tables(df, HERE / 'tables', munis=munis)
+    aggregate.write_csv_tables(df, tables, munis=munis)
     print(f'{len(df)} fires · months {sorted(set(zip(df.year, df.month)))}')
 
 
@@ -94,5 +96,6 @@ if __name__ == '__main__':
     import os
     import json as _json
     ov = os.environ.get('TENURE_OVERLAYS')   # JSON: {"PA": {"png": "data/tenure_PA.png", "bounds": [[s, w], [n, e]]}}
-    main(sys.argv[1:], munis_csv=HERE / 'data_raw' / 'municipios.csv', note=os.environ.get('PAGE_NOTE'),
+    sub = os.environ.get('OUT_SUBDIR')   # e.g. r0 / r01: writes app/data/<sub>/ and tables/<sub>/
+    main(sys.argv[1:], out=HERE / 'app' / 'data' / sub if sub else HERE / 'app' / 'data', tables=HERE / 'tables' / sub if sub else HERE / 'tables', munis_csv=HERE / 'data_raw' / 'municipios.csv', note=os.environ.get('PAGE_NOTE'),
          overlays=_json.loads(ov) if ov else None)
