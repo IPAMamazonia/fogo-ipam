@@ -650,10 +650,11 @@ function renderM(){
 function renderAbout(){
   const mt=D.meta,ms=mt.months,first=ms[0],last=ms.at(-1);
   const pt=`<h2>O que é uma "origem"</h2>
-  <p>Cada fogo é um <b>evento</b> do produto de trajetória do Monitor do Fogo: focos de calor agrupados no espaço e no tempo (ST-DBSCAN) e cruzados com as cicatrizes mensais. Dentro de cada evento, os pixels com tempo relativo igual a zero (<code>fire_origin_point = 1</code>) são o ponto de origem.</p>
-  <p><b>1 fogo = 1 <code>fire_cluster_id</code> com pixel de origem no mês.</b> O fogo entra na classe de cobertura (MapBiomas Coleção 11, legenda nível 1.1) e na categoria fundiária do seu pixel de origem. Se um evento tem mais de uma mancha de origem, vale a maior. Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</p>
-  <h2>Fishnets</h2>
-  <p>Células quadradas em Web Mercator: 5 km em todo o Brasil (no Pará o lado real fica entre 4,92 e 5,00 km). O valor da célula é o número de fogos cuja origem caiu nela. "vs ano anterior" compara com o mesmo período do ano anterior; "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
+  <p>Cada fogo é um <b>evento</b> do produto de trajetória do Monitor do Fogo: focos de calor agrupados no espaço e no tempo (ST-DBSCAN) e cruzados com as cicatrizes mensais. Dentro de cada evento, o tempo relativo de propagação vai de 0 (início) a 1 (fim). A <b>zona de origem</b> são os pixels com tempo relativo ≤ 0,1 (<code>fire_origin_zone = 1</code>).</p>
+  <h2>O que os números contam</h2>
+  <p><b>Os números são origens por hexágono e classe, não fogos distintos.</b> Para cada mês, cada hexágono e cada combinação de município × cobertura (MapBiomas Coleção 11, legenda 1.1) × categoria fundiária, conta-se quantos eventos (<code>fire_cluster_id</code>) têm pixels da zona de origem ali. Um fogo cuja zona de origem toca vários hexágonos ou classes entra uma vez em cada um, então as somas ficam acima do número de fogos distintos. Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</p>
+  <h2>Grade hexagonal</h2>
+  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, cerca de 41,6 km² e 6,9 km entre lados opostos), selecionados dentro do Pará. Pixels de origem fora do Pará, nos hexágonos de borda, ficam de fora. "vs ano anterior" compara com o mesmo período do ano anterior; "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
   <h2>Categorias fundiárias (7 classes)</h2>
   <p>Assentamento, Terra Indígena, Unidade de Conservação, FPND (florestas públicas não destinadas), outras terras públicas, imóveis rurais e outros. Onde categorias se sobrepõem, vale a ordem de prioridade da base fundiária.</p>
   <h2>Dados</h2>
@@ -661,10 +662,10 @@ function renderAbout(){
   <li>Cobertura: <code>projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3</code> (ano do fogo, ou o último ano disponível)</li>
   <li>Fundiário: <code>projects/ee-ipam/assets/IPAM/FUNDIARIO/Base_Fundiaria_v4_IPAM_semCAR_2026</code></li>
   <li>Municípios: <code>projects/mapbiomas-workspace/AUXILIAR/municipios_2025</code></li></ul>
-  <p>Meses disponíveis: ${first} a ${last} · ${fmt(mt.n_fires)} fogos · gerado em ${mt.generated}.</p>
+  <p>Meses disponíveis: ${first} a ${last} · gerado em ${mt.generated}.</p>
   <h2>Limitações</h2>
   <ul><li>Produto de origem em versão 1: parâmetros do ST-DBSCAN e da classificação ainda podem mudar.</li>
-  <li>Um evento que cruza o limite de um município ou célula é contado onde está a origem, não onde queimou mais.</li>
+  <li>Um evento conta onde está a sua zona de origem, não onde queimou mais; se a zona de origem cruza limites de hexágono, município ou classe, conta em cada um.</li>
   <li>A trajetória só existe a partir de 2019, então a média histórica cobre 2019 em diante.</li></ul>`;
   document.getElementById('about').innerHTML=pt;
 }
