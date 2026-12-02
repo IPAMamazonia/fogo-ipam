@@ -145,7 +145,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <!-- ================= Quantitativos ================= -->
 <section class="tab on" id="tab-q">
   <div class="filters">
-    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="r0" class="on" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
+    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="br" class="on" data-t="cut_br">Brasil (R = 0)</button><button data-v="r0" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
     <label><span data-t="f_dim">Recorte</span>
       <div class="seg" id="q-dim"><button data-v="l" class="on" data-t="dim_l">Cobertura 1.1</button><button data-v="t" data-t="dim_t">Fundiário</button></div></label>
     <label><span data-t="f_terr">Território</span><select id="q-terr"></select></label>
@@ -174,7 +174,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <!-- ================= Destaques ================= -->
 <section class="tab" id="tab-d">
   <div class="filters">
-    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="r0" class="on" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
+    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="br" class="on" data-t="cut_br">Brasil (R = 0)</button><button data-v="r0" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
     <label><span data-t="f_terr">Território</span><select id="d-terr"></select></label>
     <label><span data-t="f_year">Ano</span><select id="d-year"></select></label>
     <label><span data-t="f_month">Mês</span><select id="d-month"></select></label>
@@ -186,7 +186,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <!-- ================= Mapas ================= -->
 <section class="tab" id="tab-m">
   <div class="filters">
-    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="r0" class="on" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
+    <label><span data-t="f_cut">Origem</span><div class="seg cutseg"><button data-v="br" class="on" data-t="cut_br">Brasil (R = 0)</button><button data-v="r0" data-t="cut_r0">Início (R = 0)</button><button data-v="r01" data-t="cut_r01">Primeiros 10% (R ≤ 0,1)</button></div></label>
     <label><span data-t="f_dim">Recorte</span>
       <div class="seg" id="m-dim"><button data-v="l" class="on" data-t="dim_l">Cobertura 1.1</button><button data-v="t" data-t="dim_t">Fundiário</button></div></label>
     <label><span data-t="f_lgrp">Classes</span>
@@ -231,7 +231,7 @@ const UF_NAMES={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'
 
 // ---------------------------------------------------------------- i18n
 const T={
-pt:{f_cut:'Origem',cut_r0:'Início (R = 0)',cut_r01:'Primeiros 10% (R ≤ 0,1)',tab_d:'Destaques',f_month:'Mês',pdf:'Exportar PDF',d_tag:'DESTAQUES',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fogos originados em {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. média {a}–{b}',d_native:'Origem em vegetação nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico do ano',d_peak_s:'{n} fogos · {p}% do acumulado',d_bars_m:'Fogos originados em {m}, por ano',d_bars_c:'Fogos originados de {r}, por ano',d_bars_s:'Número de fogos (eventos) com origem no período, {a}–{b}. Linha tracejada: média dos anos anteriores.',d_mix:'Cobertura no ponto de origem ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Outros',d_h1:'{cls} foi a principal origem dos fogos {place} em {w}',d_h1_none:'Nenhum fogo com origem {place} em {w}',d_h2:'A categoria {cls} concentrou {p}% das origens {place} em {w}',d_ten_t:'Origens por categoria fundiária',d_h3:'{mu} liderou as origens {place} em {w}; os 10 primeiros municípios somam {p}%',d_h3_uf:'{uf} liderou as origens no Brasil em {w}; os 10 primeiros estados somam {p}%',d_rank_mu:'Municípios com mais origens',d_rank_uf:'Estados com mais origens',d_rank_s:'Fogos originados em {w} e participação no total {place}.',d_nmu:'{n} municípios com ao menos uma origem no mês.',d_month:'Mês',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fonte: IPAM, a partir do MapBiomas Fogo (trajetória do fogo, origem = {cut}) e do MapBiomas Coleção 11 (cobertura, legenda 1.1); base fundiária IPAM. Dados até {last}.',dl_csv:'Baixar CSV',dl_png:'Baixar PNG',dl_all:'Todos os mapas',h_cls:'Classe',h_n:'Fogos',h_pct:'% do total',h_month:'Mês',h_year:'Ano',h_mu:'Município',h_uf:'UF',h_code:'Código IBGE',h_cell:'Célula',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Painel',h_ref:'Referência',h_diff:'Diferença',title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
+pt:{f_cut:'Origem',cut_br:'Brasil (R = 0)',cut_r0:'Pará (R = 0)',cut_r01:'Pará (R ≤ 0,1)',tab_d:'Destaques',f_month:'Mês',pdf:'Exportar PDF',d_tag:'DESTAQUES',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fogos originados em {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. média {a}–{b}',d_native:'Origem em vegetação nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico do ano',d_peak_s:'{n} fogos · {p}% do acumulado',d_bars_m:'Fogos originados em {m}, por ano',d_bars_c:'Fogos originados de {r}, por ano',d_bars_s:'Número de fogos (eventos) com origem no período, {a}–{b}. Linha tracejada: média dos anos anteriores.',d_mix:'Cobertura no ponto de origem ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Outros',d_h1:'{cls} foi a principal origem dos fogos {place} em {w}',d_h1_none:'Nenhum fogo com origem {place} em {w}',d_h2:'A categoria {cls} concentrou {p}% das origens {place} em {w}',d_ten_t:'Origens por categoria fundiária',d_h3:'{mu} liderou as origens {place} em {w}; os 10 primeiros municípios somam {p}%',d_h3_uf:'{uf} liderou as origens no Brasil em {w}; os 10 primeiros estados somam {p}%',d_rank_mu:'Municípios com mais origens',d_rank_uf:'Estados com mais origens',d_rank_s:'Fogos originados em {w} e participação no total {place}.',d_nmu:'{n} municípios com ao menos uma origem no mês.',d_month:'Mês',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fonte: IPAM, a partir do MapBiomas Fogo (trajetória do fogo, origem = {cut}) e do MapBiomas Coleção 11 (cobertura, legenda 1.1); base fundiária IPAM. Dados até {last}.',dl_csv:'Baixar CSV',dl_png:'Baixar PNG',dl_all:'Todos os mapas',h_cls:'Classe',h_n:'Fogos',h_pct:'% do total',h_month:'Mês',h_year:'Ano',h_mu:'Município',h_uf:'UF',h_code:'Código IBGE',h_cell:'Célula',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Painel',h_ref:'Referência',h_diff:'Diferença',title1:'Origem',title2:'do fogo',tab_q:'Quantitativos',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Dados de exemplo: números fictícios para revisar a página. Os dados reais entram quando as exportações do GEE terminarem.',
  f_dim:'Recorte',dim_l:'Cobertura 1.1',dim_t:'Fundiário',f_terr:'Território',f_year:'Ano',f_period:'Período',f_from:'De',f_to:'Até',
  f_lgrp:'Classes',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fogos',mode_p:'vs ano anterior',mode_a:'vs média',
@@ -247,7 +247,7 @@ pt:{f_cut:'Origem',cut_r0:'Início (R = 0)',cut_r01:'Primeiros 10% (R ≤ 0,1)',
  m_note_a:'Comparação com a média do mesmo período em {a}–{b}. Vermelho = acima da média; azul = abaixo.',
  m_nohist:'Sem anos anteriores para comparar neste período.',
  c0:'Por classe · {p} de {y}',c0s:'Fogos originados e participação no total',c3:'Municípios com mais origens',c3s:'{p} de {y} · todas as classes',k_mun:'Municípios com origem',k_cls2:'Principal categoria fundiária',k_cls1:'Principal cobertura',cell:'Célula',now:'Agora',prev:'Ano anterior',mean:'Média',diff:'Diferença'},
-en:{f_cut:'Origin',cut_r0:'Start (R = 0)',cut_r01:'First 10% (R ≤ 0.1)',tab_d:'Highlights',f_month:'Month',pdf:'Export PDF',d_tag:'HIGHLIGHTS',d_brasil:'Brazil',d_mon_y:'{m} {y}',d_k_month:'Fires originated in {w}',d_k_cum:'Cumulative {r} {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. {a}–{b} mean',d_native:'Origin in native vegetation',d_native_s:'{n}% native · {a}% anthropic',d_peak:'Peak of the year',d_peak_s:'{n} fires · {p}% of the cumulative',d_bars_m:'Fires originated in {m}, by year',d_bars_c:'Fires originated in {r}, by year',d_bars_s:'Number of fires (events) starting in the period, {a}–{b}. Dashed line: mean of earlier years.',d_mix:'Land cover at the origin ({w})',d_nat:'Natural',d_ant:'Anthropic',d_oth:'Other',d_h1:'{cls} was the main origin of fires {place} in {w}',d_h1_none:'No fire originated {place} in {w}',d_h2:'{cls} accounted for {p}% of the origins {place} in {w}',d_ten_t:'Origins by land-tenure category',d_h3:'{mu} led the origins {place} in {w}; the top 10 municipalities add up to {p}%',d_h3_uf:'{uf} led the origins in Brazil in {w}; the top 10 states add up to {p}%',d_rank_mu:'Municipalities with most origins',d_rank_uf:'States with most origins',d_rank_s:'Fires originated in {w} and share of the total {place}.',d_nmu:'{n} municipalities with at least one origin in the month.',d_month:'Month',d_cum:'Cumulative',d_share:'%',d_vs_py:'vs {y}',d_src:'Source: IPAM, from MapBiomas Fire (fire trajectory, origin = {cut}) and MapBiomas Collection 11 (land cover, legend 1.1); IPAM land-tenure base. Data up to {last}.',dl_csv:'Download CSV',dl_png:'Download PNG',dl_all:'All maps',h_cls:'Class',h_n:'Fires',h_pct:'% of total',h_month:'Month',h_year:'Year',h_mu:'Municipality',h_uf:'State',h_code:'IBGE code',h_cell:'Cell',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Panel',h_ref:'Reference',h_diff:'Difference',title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
+en:{f_cut:'Origin',cut_br:'Brazil (R = 0)',cut_r0:'Pará (R = 0)',cut_r01:'Pará (R ≤ 0.1)',tab_d:'Highlights',f_month:'Month',pdf:'Export PDF',d_tag:'HIGHLIGHTS',d_brasil:'Brazil',d_mon_y:'{m} {y}',d_k_month:'Fires originated in {w}',d_k_cum:'Cumulative {r} {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. {a}–{b} mean',d_native:'Origin in native vegetation',d_native_s:'{n}% native · {a}% anthropic',d_peak:'Peak of the year',d_peak_s:'{n} fires · {p}% of the cumulative',d_bars_m:'Fires originated in {m}, by year',d_bars_c:'Fires originated in {r}, by year',d_bars_s:'Number of fires (events) starting in the period, {a}–{b}. Dashed line: mean of earlier years.',d_mix:'Land cover at the origin ({w})',d_nat:'Natural',d_ant:'Anthropic',d_oth:'Other',d_h1:'{cls} was the main origin of fires {place} in {w}',d_h1_none:'No fire originated {place} in {w}',d_h2:'{cls} accounted for {p}% of the origins {place} in {w}',d_ten_t:'Origins by land-tenure category',d_h3:'{mu} led the origins {place} in {w}; the top 10 municipalities add up to {p}%',d_h3_uf:'{uf} led the origins in Brazil in {w}; the top 10 states add up to {p}%',d_rank_mu:'Municipalities with most origins',d_rank_uf:'States with most origins',d_rank_s:'Fires originated in {w} and share of the total {place}.',d_nmu:'{n} municipalities with at least one origin in the month.',d_month:'Month',d_cum:'Cumulative',d_share:'%',d_vs_py:'vs {y}',d_src:'Source: IPAM, from MapBiomas Fire (fire trajectory, origin = {cut}) and MapBiomas Collection 11 (land cover, legend 1.1); IPAM land-tenure base. Data up to {last}.',dl_csv:'Download CSV',dl_png:'Download PNG',dl_all:'All maps',h_cls:'Class',h_n:'Fires',h_pct:'% of total',h_month:'Month',h_year:'Year',h_mu:'Municipality',h_uf:'State',h_code:'IBGE code',h_cell:'Cell',h_lon:'Longitude',h_lat:'Latitude',h_panel:'Panel',h_ref:'Reference',h_diff:'Difference',title1:'Fire',title2:'origin',tab_q:'Figures',tab_m:'Maps (fishnet)',tab_a:'Method',
  demo:'Sample data: made-up numbers to review the page. Real data comes in when the GEE exports finish.',
  f_dim:'Breakdown',dim_l:'Land cover 1.1',dim_t:'Land tenure',f_terr:'Territory',f_year:'Year',f_period:'Period',f_from:'From',f_to:'To',
  f_lgrp:'Classes',grp_g:'Grouped',grp_c:'All',f_show:'Show',mode_n:'No. of fires',mode_p:'vs previous year',mode_a:'vs mean',
@@ -263,7 +263,7 @@ en:{f_cut:'Origin',cut_r0:'Start (R = 0)',cut_r01:'First 10% (R ≤ 0.1)',tab_d:
  m_note_a:'Compared with the mean of the same period in {a}–{b}. Red = above the mean; blue = below.',
  m_nohist:'No earlier years to compare for this period.',
  c0:'By class · {p} {y}',c0s:'Fires originated and share of the total',c3:'Municipalities with most origins',c3s:'{p} {y} · all classes',k_mun:'Municipalities with origins',k_cls2:'Main land-tenure category',k_cls1:'Main land cover',cell:'Cell',now:'Now',prev:'Previous year',mean:'Mean',diff:'Difference'},
-es:{f_cut:'Origen',cut_r0:'Inicio (R = 0)',cut_r01:'Primer 10% (R ≤ 0,1)',tab_d:'Destacados',f_month:'Mes',pdf:'Exportar PDF',d_tag:'DESTACADOS',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fuegos originados en {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. promedio {a}–{b}',d_native:'Origen en vegetación nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico del año',d_peak_s:'{n} fuegos · {p}% del acumulado',d_bars_m:'Fuegos originados en {m}, por año',d_bars_c:'Fuegos originados de {r}, por año',d_bars_s:'Número de fuegos (eventos) con origen en el período, {a}–{b}. Línea discontinua: promedio de los años anteriores.',d_mix:'Cobertura en el punto de origen ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Otros',d_h1:'{cls} fue el principal origen de los fuegos {place} en {w}',d_h1_none:'Ningún fuego con origen {place} en {w}',d_h2:'La categoría {cls} concentró el {p}% de los orígenes {place} en {w}',d_ten_t:'Orígenes por categoría de tenencia',d_h3:'{mu} lideró los orígenes {place} en {w}; los 10 primeros municipios suman {p}%',d_h3_uf:'{uf} lideró los orígenes en Brasil en {w}; los 10 primeros estados suman {p}%',d_rank_mu:'Municipios con más orígenes',d_rank_uf:'Estados con más orígenes',d_rank_s:'Fuegos originados en {w} y participación en el total {place}.',d_nmu:'{n} municipios con al menos un origen en el mes.',d_month:'Mes',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fuente: IPAM, a partir de MapBiomas Fuego (trayectoria del fuego, origen = {cut}) y MapBiomas Colección 11 (cobertura, leyenda 1.1); base de tenencia IPAM. Datos hasta {last}.',dl_csv:'Descargar CSV',dl_png:'Descargar PNG',dl_all:'Todos los mapas',h_cls:'Clase',h_n:'Fuegos',h_pct:'% del total',h_month:'Mes',h_year:'Año',h_mu:'Municipio',h_uf:'Estado',h_code:'Código IBGE',h_cell:'Celda',h_lon:'Longitud',h_lat:'Latitud',h_panel:'Panel',h_ref:'Referencia',h_diff:'Diferencia',title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
+es:{f_cut:'Origen',cut_br:'Brasil (R = 0)',cut_r0:'Pará (R = 0)',cut_r01:'Pará (R ≤ 0,1)',tab_d:'Destacados',f_month:'Mes',pdf:'Exportar PDF',d_tag:'DESTACADOS',d_brasil:'Brasil',d_mon_y:'{m} de {y}',d_k_month:'Fuegos originados en {w}',d_k_cum:'Acumulado de {r} de {y}',d_vs_prev:'vs. {w}',d_vs_mean:'vs. promedio {a}–{b}',d_native:'Origen en vegetación nativa',d_native_s:'{n}% nativa · {a}% antrópica',d_peak:'Pico del año',d_peak_s:'{n} fuegos · {p}% del acumulado',d_bars_m:'Fuegos originados en {m}, por año',d_bars_c:'Fuegos originados de {r}, por año',d_bars_s:'Número de fuegos (eventos) con origen en el período, {a}–{b}. Línea discontinua: promedio de los años anteriores.',d_mix:'Cobertura en el punto de origen ({w})',d_nat:'Natural',d_ant:'Antrópico',d_oth:'Otros',d_h1:'{cls} fue el principal origen de los fuegos {place} en {w}',d_h1_none:'Ningún fuego con origen {place} en {w}',d_h2:'La categoría {cls} concentró el {p}% de los orígenes {place} en {w}',d_ten_t:'Orígenes por categoría de tenencia',d_h3:'{mu} lideró los orígenes {place} en {w}; los 10 primeros municipios suman {p}%',d_h3_uf:'{uf} lideró los orígenes en Brasil en {w}; los 10 primeros estados suman {p}%',d_rank_mu:'Municipios con más orígenes',d_rank_uf:'Estados con más orígenes',d_rank_s:'Fuegos originados en {w} y participación en el total {place}.',d_nmu:'{n} municipios con al menos un origen en el mes.',d_month:'Mes',d_cum:'Acumulado',d_share:'%',d_vs_py:'vs {y}',d_src:'Fuente: IPAM, a partir de MapBiomas Fuego (trayectoria del fuego, origen = {cut}) y MapBiomas Colección 11 (cobertura, leyenda 1.1); base de tenencia IPAM. Datos hasta {last}.',dl_csv:'Descargar CSV',dl_png:'Descargar PNG',dl_all:'Todos los mapas',h_cls:'Clase',h_n:'Fuegos',h_pct:'% del total',h_month:'Mes',h_year:'Año',h_mu:'Municipio',h_uf:'Estado',h_code:'Código IBGE',h_cell:'Celda',h_lon:'Longitud',h_lat:'Latitud',h_panel:'Panel',h_ref:'Referencia',h_diff:'Diferencia',title1:'Origen',title2:'del fuego',tab_q:'Cifras',tab_m:'Mapas (fishnet)',tab_a:'Método',
  demo:'Datos de ejemplo: números ficticios para revisar la página. Los datos reales llegan cuando terminen las exportaciones de GEE.',
  f_dim:'Desglose',dim_l:'Cobertura 1.1',dim_t:'Tenencia',f_terr:'Territorio',f_year:'Año',f_period:'Período',f_from:'Desde',f_to:'Hasta',
  f_lgrp:'Clases',grp_g:'Agrupadas',grp_c:'Todas',f_show:'Mostrar',mode_n:'Nº de fuegos',mode_p:'vs año anterior',mode_a:'vs promedio',
@@ -280,7 +280,12 @@ es:{f_cut:'Origen',cut_r0:'Inicio (R = 0)',cut_r01:'Primer 10% (R ≤ 0,1)',tab_
  m_nohist:'Sin años anteriores para comparar en este período.',
  c0:'Por clase · {p} de {y}',c0s:'Fuegos originados y participación en el total',c3:'Municipios con más orígenes',c3s:'{p} de {y} · todas las clases',k_mun:'Municipios con origen',k_cls2:'Principal categoría de tenencia',k_cls1:'Principal cobertura',cell:'Celda',now:'Ahora',prev:'Año anterior',mean:'Promedio',diff:'Diferencia'}};
 let LANG=(new URLSearchParams(location.search).get('lang')||'pt').slice(0,2);if(!T[LANG])LANG='pt';
-const t=(k,v={})=>(T[LANG][k]||T.pt[k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const T_BR={
+pt:{d_peak_s:'{n} origens · {p}% do acumulado',fires:'origens',k_fires:'Origens',d_k_month:'Origens em {w}',d_bars_m:'Origens em {m}, por ano',d_bars_c:'Origens de {r}, por ano',d_rank_s:'Origens em {w} e participação no total {place}.',c0s:'Origens por hexágono e classe, e participação no total',c1s:'Origens por hexágono e classe',h_n:'Origens',mode_n:'Nº de origens',d_bars_s:'Origens por hexágono e classe no período, {a}–{b}. Linha tracejada: média dos anos anteriores.',sc_n:'Origens por hexágono de ~{km} km',m_note_n:'Cada hexágono mostra as origens por classe. Um fogo com pixels de origem em mais de uma classe conta em cada uma.',d_h1:'{cls} foi a principal classe de origem {place} em {w}',d_h1_none:'Nenhuma origem {place} em {w}'},
+en:{d_peak_s:'{n} origins · {p}% of the cumulative',fires:'origins',k_fires:'Origins',d_k_month:'Origins in {w}',d_bars_m:'Origins in {m}, by year',d_bars_c:'Origins in {r}, by year',d_rank_s:'Origins in {w} and share of the total {place}.',c0s:'Origins per hexagon and class, and share of the total',c1s:'Origins per hexagon and class',h_n:'Origins',mode_n:'No. of origins',d_bars_s:'Origins per hexagon and class in the period, {a}–{b}. Dashed line: mean of earlier years.',sc_n:'Origins per ~{km} km hexagon',m_note_n:'Each hexagon shows the origins by class. A fire with origin pixels in more than one class counts in each.',d_h1:'{cls} was the main origin class {place} in {w}',d_h1_none:'No origin {place} in {w}'},
+es:{d_peak_s:'{n} orígenes · {p}% del acumulado',fires:'orígenes',k_fires:'Orígenes',d_k_month:'Orígenes en {w}',d_bars_m:'Orígenes en {m}, por año',d_bars_c:'Orígenes de {r}, por año',d_rank_s:'Orígenes en {w} y participación en el total {place}.',c0s:'Orígenes por hexágono y clase, y participación en el total',c1s:'Orígenes por hexágono y clase',h_n:'Orígenes',mode_n:'Nº de orígenes',d_bars_s:'Orígenes por hexágono y clase en el período, {a}–{b}. Línea discontinua: promedio de los años anteriores.',sc_n:'Orígenes por hexágono de ~{km} km',m_note_n:'Cada hexágono muestra los orígenes por clase. Un fuego con píxeles de origen en más de una clase cuenta en cada una.',d_h1:'{cls} fue la principal clase de origen {place} en {w}',d_h1_none:'Ningún origen {place} en {w}'}};
+const isBR=()=>{try{return CUT==='br';}catch(e){return false;}};
+const t=(k,v={})=>((isBR()&&T_BR[LANG][k])||T[LANG][k]||T.pt[k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const fmt=n=>Math.round(n).toLocaleString(LANG==='en'?'en-US':'pt-BR');
 const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
@@ -355,11 +360,11 @@ function rangeSelects(pre,obj,render){const f=document.getElementById(pre+'-from
   to.onchange=()=>{let x=+f.value,y=+to.value;if(y<x){x=y;f.value=String(x);}obj.period=x+'-'+y;render();};}
 function renderQ(){
   const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period).filter(m=>hasMonth(+q.year,m)),cls=classOrder(dim),names=classNames(dim);
-  const ys=yearsAvail(),pl=periodLabel(q.period);
+  const ys=yearsAvail(),pl=months.length?periodLabel(months[0]+'-'+months.at(-1)):periodLabel(q.period);
   // KPIs
   const cur=sumUF(q.terr,y,months,dim),n=tot(cur);
   const prevOk=ys.includes(y-1)&&hasPeriod(y-1,months);const prev=prevOk?tot(sumUF(q.terr,y-1,months,dim)):null;
-  const hist=ys.filter(v=>v<y&&hasPeriod(v,months));const mean=hist.length?hist.reduce((a,v)=>a+tot(sumUF(q.terr,v,months,dim)),0)/hist.length:null;
+  const hist=ys.filter(v=>v<y&&hasPeriod(v,months));const mean=hist.length>1?hist.reduce((a,v)=>a+tot(sumUF(q.terr,v,months,dim)),0)/hist.length:null;
   let top=null;for(const c of cls){if(!top||(cur[c]||0)>(cur[top]||0))top=c;}
   const dpct=(v)=>v==null?'':(()=>{const p=pct(n,v);if(p==null)return'—';const s=p>=0?'+':'';return`<span class="${p>0?'up':'dn'}">${p>0?'▲':'▼'} ${s}${p.toFixed(0)}%</span>`;})();
   // municipalities of the territory, totals in the period
@@ -394,7 +399,7 @@ function renderQ(){
   C1=chart('q-c1',C1,mAvail.map(m=>M[m-1]),ds1);
   document.getElementById('q-c1-card').hidden=mAvail.length<2;
   // chart 2: yearly series for the period
-  const ys2=ys.filter(v=>months.some(m=>hasMonth(v,m)));
+  const ys2=ys.filter(v=>months.length&&hasPeriod(v,months));
   document.getElementById('q-c2-t').textContent=t('c2',{p:pl});document.getElementById('q-c2-s').textContent=t('c2s');
   const ds2=cls.map(c=>({label:names[c],backgroundColor:classColor(dim,c),borderColor:'#fff',borderWidth:{top:2},
     data:ys2.map(v=>(sumUF(q.terr,v,months,dim)[c]||0))}));
@@ -485,15 +490,15 @@ function yearBars(canvas,years,vals,y,mean){
       scales:{x:{grid:{display:false},ticks:{font:{family:'Montserrat',size:11}}},y:{beginAtZero:true,grid:{color:'#F0F0F0'},border:{display:false},ticks:{font:{family:'Montserrat',size:10},callback:v=>fmt(v)}}}}});}
 function sheet(i,N,when,body,id){
   return `<article class="sheet" id="${id}"><div class="sheet-h"><img src="logos/ipam.png" alt="IPAM"><span class="tag">${t('d_tag')}</span><span class="when">${when}</span></div>
-    <div class="sheet-b">${body}</div><div class="srcline"><span>${t('d_src',{cut:t(CUT==='r0'?'cut_r0':'cut_r01'),last:dWhen(+D.meta.months.at(-1).slice(5),D.meta.months.at(-1).slice(0,4))})}</span><b>${i}/${N}</b></div></article>`;}
+    <div class="sheet-b">${body}</div><div class="srcline"><span>${t('d_src',{cut:t('cut_'+CUT),last:dWhen(+D.meta.months.at(-1).slice(5),D.meta.months.at(-1).slice(0,4))})}</span><b>${i}/${N}</b></div></article>`;}
 function renderD(){
   if(!D)return;DC.forEach(c=>c.destroy());DC=[];
   const terr=S.d.terr,y=+S.d.year,m=+S.d.month,ys=yearsAvail(),place=dPlace(terr),when=dWhen(m,y);
   const MF=MONTHS_FULL[LANG],M=MONTHS[LANG],L=D.meta.lulc,TN=D.meta.tenure;
-  const cum=[...Array(m).keys()].map(i=>i+1),rng=m===1?M[0]:`${M[0]}–${M[m-1]}`;
+  const cum=[...Array(m).keys()].map(i=>i+1).filter(x=>hasMonth(y,x)),rng=cum.length<2?M[m-1]:`${M[cum[0]-1]}–${M[m-1]}`;
   const blk=months=>{const l=sumUF(terr,y,months,'l'),tn=sumUF(terr,y,months,'t'),n=tot(l);
     const prev=hasPeriod(y-1,months)?tot(sumUF(terr,y-1,months,'l')):null;
-    const hist=ys.filter(v=>v<y&&hasPeriod(v,months)),mean=hist.length?hist.reduce((a,v)=>a+tot(sumUF(terr,v,months,'l')),0)/hist.length:null;
+    const hist=ys.filter(v=>v<y&&hasPeriod(v,months)),mean=hist.length>1?hist.reduce((a,v)=>a+tot(sumUF(terr,v,months,'l')),0)/hist.length:null;
     const yy=ys.filter(v=>v<=y&&hasPeriod(v,months)),series=yy.map(v=>tot(sumUF(terr,v,months,'l')));
     const g=k=>GRP[k].reduce((a,c)=>a+(l[c]||0),0);
     return {l,tn,n,prev,hist,mean,yy,series,nat:g('nat'),ant:g('ant'),oth:g('oth')};};
@@ -504,7 +509,7 @@ function renderD(){
   const top=Object.entries(A.l).sort((a,b)=>b[1]-a[1])[0];
   const h1=A.n&&top?t('d_h1',{cls:L[top[0]],place,w:when}):t('d_h1_none',{place,w:when});
   const kb=(X,label,side,vsw,canvasId,btitle)=>`<div><div class="kbox"><div><div class="kl">${label}</div><div class="kbig">${fmt(X.n)}<small>${t('fires')}</small></div>
-      ${dDelta(X.n,X.prev,t('d_vs_prev',{w:vsw}))}${dDelta(X.n,X.mean,X.hist.length?t('d_vs_mean',{a:X.hist[0],b:X.hist.at(-1)}):'—')}</div>${side}</div>
+      ${dDelta(X.n,X.prev,t('d_vs_prev',{w:vsw}))}${dDelta(X.n,X.mean,X.hist.length>1?t('d_vs_mean',{a:X.hist[0],b:X.hist.at(-1)}):'—')}</div>${side}</div>
     <div class="ctitle">${btitle}</div><div class="csub">${t('d_bars_s',{a:X.yy[0]??'',b:X.yy.at(-1)??''})}</div><div class="ychart"><canvas id="${canvasId}"></canvas></div>
     <div class="ctitle">${t('d_mix',{w:canvasId==='d-c1'?when:rng+' '+y})}</div>
     ${bar100([{l:t('d_nat'),c:GRP_COL.nat,v:X.nat},{l:t('d_ant'),c:GRP_COL.ant,v:X.ant},{l:t('d_oth'),c:GRP_COL.oth,v:X.oth}])}
@@ -576,19 +581,22 @@ function cellCount(per,y,months,dim,cls){let s=0;for(const mo of months){const r
 function seqColor(n){let k=-1;for(let i=0;i<SEQ_BINS.length;i++)if(n>=SEQ_BINS[i])k=i;return k<0?null:SEQ[k];}
 function divColor(d){if(Math.abs(d)<0.5)return DIV_ZERO;const a=Math.abs(d);let k=0;for(let i=0;i<DIV_BINS.length;i++)if(a>=DIV_BINS[i])k=i;return d>0?DIV_POS[k]:DIV_NEG[DIV_NEG.length-1-k];}
 const FN_CACHE={},CUT_CACHE={};
-let CUT=new URLSearchParams(location.search).get('origem')==='r01'?'r01':'r0';
+let CUT=(new URLSearchParams(location.search)).get('origem');if(!['br','r0','r01'].includes(CUT))CUT='br';
 async function loadCut(c){
   if(!CUT_CACHE[c])CUT_CACHE[c]=await (await fetch(`data/${c}/origin_data.json`)).json();
   D=CUT_CACHE[c];CUT=c;IDX_UF={};IDX_MU={};PRESENT={l:new Set(),t:new Set()};buildIndex();
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
-  document.querySelectorAll('.cutseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===c));}
+  document.querySelectorAll('.cutseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===c));
+  const us=ufsOf();for(const o of [S.q,S.d]){if(us.length===1)o.terr=us[0];else if(us.length>1&&c==='br')o.terr='BR';}}
+function ufsOf(){return Object.keys(UF_NAMES).filter(u=>D.state_month.some(r=>r[0]===u));}
+function terrOpts(){const us=ufsOf(),l=us.map(u=>[u,UF_NAMES[u]]);return us.length>1?[['BR',t('brasil')]].concat(l):l;}
 async function setCut(c){
   if(c===CUT)return;await loadCut(c);
   const ys=yearsAvail().map(String),last=ys.at(-1);for(const o of [S.q,S.m,S.d])if(o.year!=null&&!ys.includes(String(o.year)))o.year=last;
   if(!(D.meta.fishnet.ufs||[]).includes(S.m.uf))S.m.uf=(D.meta.fishnet.ufs||['PA'])[0];
   await loadUF(S.m.uf);MAPS.forEach(mp=>mp.remove());MAPS=[];
   const u=new URL(location);u.searchParams.set('origem',c);history.replaceState(null,'',u);
-  fillFilters();renderQ();renderAbout();if(tab==='m')renderM();if(tab==='d')renderD();}
+  applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();renderQ();renderAbout();if(tab==='m')renderM();if(tab==='d')renderD();}
 async function loadUF(uf){
   const ck=CUT+'|'+uf;
   if(!FN_CACHE[ck]){const fn=await (await fetch(`data/${CUT}/fishnet_${uf}.json`)).json();let ol=null;
@@ -600,7 +608,7 @@ async function loadUF(uf){
 function renderM(){
   const m=S.m,y=+m.year,months=periodMonths(m.period).filter(mo=>hasMonth(+m.year,mo)),dim=m.dim,ys=yearsAvail();
   const hist=ys.filter(v=>v<y&&hasPeriod(v,months));const prevOk=hist.includes(y-1);
-  const mode=m.mode;const noRef=(mode==='p'&&!prevOk)||(mode==='a'&&!hist.length);
+  const mode=m.mode;const noRef=(mode==='p'&&!prevOk)||(mode==='a'&&hist.length<2);
   // scale + note
   const sc=document.getElementById('m-scale');
   if(mode==='n'){sc.innerHTML=`<b style="margin-right:8px">${t('sc_n',{km:(FN.cell_m/1000).toLocaleString(LANG==='en'?'en-US':'pt-BR')})}</b>`+SEQ.map((c,i)=>{const a=SEQ_BINS[i],b=SEQ_BINS[i+1];return`<span style="background:${c};color:${i>2?'#fff':'#1F1F1F'}">${b?(b-1===a?a:a+'–'+(b-1)):'≥'+a}</span>`;}).join('');}
@@ -615,7 +623,7 @@ function renderM(){
   const cells=FN.cells,cm=FN.cell_m,P=L.CRS.EPSG3857;
   const ll=(x,yy)=>P.unproject(L.point(x,yy));
   let x0=1e12,x1=-1e12,y0=1e12,y1=-1e12;if(FN.kind!=='hex')for(const[ix,iy] of cells){x0=Math.min(x0,ix);x1=Math.max(x1,ix+1);y0=Math.min(y0,iy);y1=Math.max(y1,iy+1);}
-  const fullB=OUTLINE?L.geoJSON(OUTLINE.state).getBounds():cells.length?L.latLngBounds(ll(x0*cm,y0*cm),ll(x1*cm,y1*cm)):L.latLngBounds([-10,-59],[3,-46]);
+  const fullB=OUTLINE?L.geoJSON(OUTLINE.state).getBounds():cells.length&&FN.kind==='hex'?L.latLngBounds(cells.map(r=>[r[2],r[1]])):cells.length?L.latLngBounds(ll(x0*cm,y0*cm),ll(x1*cm,y1*cm)):L.latLngBounds([-10,-59],[3,-46]);
   panels.forEach((pn,idx)=>{
     const div=document.createElement('div');div.className='mapbox';
     let total=0;
@@ -664,6 +672,19 @@ function renderM(){
 }
 
 // ---------------------------------------------------------------- Método
+function inputsHTML(){
+  const X={pt:['Dados de entrada','Trajetória e origem','bandas','Cobertura','banda do ano do fogo; 2026 usa 2025; reclassificada para a legenda 1.1','Fundiário','banda b1, reclassificada em 7 classes','valor → classe','os demais valores → 7','Municípios','Grade hexagonal','Contornos estaduais','Tabelas de saída (pastas)','Pará por fogo e por hexágono','demais UFs'],
+   en:['Input data','Trajectory and origin','bands','Land cover','band of the fire year; 2026 uses 2025; remapped to legend 1.1','Land tenure','band b1, remapped to 7 classes','value → class','all other values → 7','Municipalities','Hexagon grid','State outlines','Output tables (folders)','Pará per fire and per hexagon','other states'],
+   es:['Datos de entrada','Trayectoria y origen','bandas','Cobertura','banda del año del fuego; 2026 usa 2025; reclasificada a la leyenda 1.1','Tenencia','banda b1, reclasificada en 7 clases','valor → clase','los demás valores → 7','Municipios','Grilla hexagonal','Contornos estatales','Tablas de salida (carpetas)','Pará por fuego y por hexágono','demás estados']}[LANG];
+  const c=x=>`<code>${x}</code>`,N=D.meta.tenure,tab=[[1,'13–16'],[2,'2, 3'],[3,'4–9, 17–19'],[4,'20, 21'],[5,'10–12, 25, 26'],[6,'22–24']].map(([k,v])=>`${v} → ${k} ${N[k]}`).join('; ');
+  return `<h2>${X[0]}</h2><ul>
+  <li>${X[1]}: ${c('projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_monitor_trajetory_v1')} (${X[2]} ${['fire_cluster_id','fire_origin_point','fire_origin_zone'].map(c).join(', ')})</li>
+  <li>${X[3]}: ${c('projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3')} (${c('classification_YYYY')}; ${X[4]})</li>
+  <li>${X[5]}: ${c('projects/ee-ipam/assets/IPAM/FUNDIARIO/Base_Fundiaria_v4_IPAM_semCAR_2026')} (${X[6]}). ${X[7]}: ${tab}; ${X[8]}</li>
+  <li>${X[9]}: ${c('projects/mapbiomas-workspace/AUXILIAR/municipios_2025')}</li>
+  <li>${X[10]}: ${c('users/wallacesilva/vetor/sul_america_hex_grid_010km')}</li>
+  <li>${X[11]}: ${c('projects/mapbiomas-workspace/AUXILIAR/BR_UF_2025')}</li>
+  <li>${X[12]}: ${c('projects/ee-ipam/assets/IPAM/FOGO/ORIGEM_PA_HEX10KM_V1')} (${X[13]}), ${c('projects/ee-ipam/assets/IPAM/FOGO/ORIGEM_BR_HEX10KM_V1')} (${X[14]})</li></ul>`;}
 function renderAbout(){
   const mt=D.meta,ms=mt.months,first=ms[0],last=ms.at(-1);
   const pt=`<h2>O que é uma "origem"</h2>
@@ -672,20 +693,18 @@ function renderAbout(){
   <li><b>Primeiros 10% (R ≤ 0,1)</b>: a zona queimada no começo do evento (<code>fire_origin_zone = 1</code>), mais larga que o ponto de início.</li></ul>
   <p>Os anos disponíveis podem ser diferentes em cada corte enquanto o processamento não termina; a faixa no topo da página diz quais anos estão em cada um.</p>
   <h2>O que os números contam</h2>
-  <p><b>Os números são origens por hexágono e classe, não fogos distintos.</b> Para cada mês, cada hexágono e cada combinação de município × cobertura (MapBiomas Coleção 11, legenda 1.1) × categoria fundiária, conta-se quantos eventos (<code>fire_cluster_id</code>) têm pixels de origem ali. Um fogo cujos pixels de origem caem em mais de um hexágono ou classe entra uma vez em cada um. Isso acontece mais no corte R ≤ 0,1, em que a zona de origem é maior. Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</p>
+  <ul><li><b>Pará: 1 fogo = 1 origem.</b> Cada evento (<code>fire_cluster_id</code>) conta uma vez no mês. Ele entra na cobertura, categoria fundiária e município mais frequentes entre os seus pixels de origem, e no hexágono cujo centro está mais perto da média desses pixels. A combinação cobertura × fundiário é escolhida em conjunto. Um fogo que dura mais de um mês aparece em cada mês em que está ativo: de 2019 a 2026, 38% das linhas (R = 0) repetem um fogo já contado em mês anterior, e os acumulados ficam acima do número de fogos únicos.</li>
+  <li><b>Brasil: origens por hexágono e classe.</b> Para cada mês, hexágono e combinação de município × cobertura × categoria fundiária, contam-se os eventos com pixel de origem ali. Um fogo com pixels em mais de um hexágono ou classe conta em cada um, então a soma fica acima do número de fogos (no Pará, em setembro de 2026, 9.196 origens para 3.510 fogos). O Pará entra aqui na mesma contagem das outras UFs; por isso o seu valor difere do da seleção "Pará".</li></ul>
+  <p>Os valores das duas contagens não devem ser somados nem comparados entre si. Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</p>
   <h2>Grade hexagonal</h2>
-  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, cerca de 41,6 km² e 6,9 km entre lados opostos), selecionados dentro do Pará. Pixels de origem fora do Pará, nos hexágonos de borda, ficam de fora. "vs ano anterior" compara com o mesmo período do ano anterior; "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
+  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, cerca de 41,6 km² e 6,9 km entre lados opostos), selecionados em cada UF. Pixels de origem fora da UF, nos hexágonos de borda, ficam de fora. "vs ano anterior" compara com o mesmo período do ano anterior; "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
   <h2>Categorias fundiárias (7 classes)</h2>
   <p>Assentamento, Terra Indígena, Unidade de Conservação, FPND (florestas públicas não destinadas), outras terras públicas, imóveis rurais e outros. Onde categorias se sobrepõem, vale a ordem de prioridade da base fundiária.</p>
-  <h2>Dados</h2>
-  <ul><li>Trajetória e origem: <code>${mt.source}</code></li>
-  <li>Cobertura: <code>projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3</code> (ano do fogo, ou o último ano disponível)</li>
-  <li>Fundiário: <code>projects/ee-ipam/assets/IPAM/FUNDIARIO/Base_Fundiaria_v4_IPAM_semCAR_2026</code></li>
-  <li>Municípios: <code>projects/mapbiomas-workspace/AUXILIAR/municipios_2025</code></li></ul>
+  ${inputsHTML()}
   <p>Meses disponíveis: ${first} a ${last} · gerado em ${mt.generated}.</p>
   <h2>Limitações</h2>
   <ul><li>Produto de origem em versão 1: parâmetros do ST-DBSCAN e da classificação ainda podem mudar.</li>
-  <li>Um evento conta onde estão os seus pixels de origem, não onde queimou mais; se eles cruzam limites de hexágono, município ou classe, o evento conta em cada um.</li>
+  <li>Um evento conta onde estão os seus pixels de origem, não onde queimou mais; a contagem quando esses pixels cruzam limites está descrita em "O que os números contam".</li>
   <li>A trajetória só existe a partir de 2019, então a média histórica cobre 2019 em diante.</li></ul>`;
   document.getElementById('about').innerHTML=pt;
 }
@@ -700,11 +719,11 @@ function fillFilters(){
   if(S.q.year==null){S.q.year=String(last);S.m.year=String(last);
     const ufs=[...new Set(D.state_month.map(r=>r[0]))];if(ufs.length===1&&UF_NAMES[ufs[0]])S.q.terr=ufs[0];
     if(!hasPeriod(last,[10,11])){const lm=+D.meta.months.at(-1).slice(5);S.m.period=lm+'-'+lm;}}
-  opts(document.getElementById('q-terr'),[['BR',t('brasil')]].concat(Object.keys(UF_NAMES).map(u=>[u,UF_NAMES[u]])),S.q.terr);
+  opts(document.getElementById('q-terr'),terrOpts(),S.q.terr);
   opts(document.getElementById('q-year'),ys.map(v=>[v,v]),S.q.year);
   rangeSelects('q',S.q,renderQ);
   if(S.d.year==null){const lm=D.meta.months.at(-1);S.d.year=lm.slice(0,4);S.d.month=String(+lm.slice(5));S.d.terr=S.q.terr;}
-  opts(document.getElementById('d-terr'),[['BR',t('brasil')]].concat(Object.keys(UF_NAMES).map(u=>[u,UF_NAMES[u]])),S.d.terr);
+  opts(document.getElementById('d-terr'),terrOpts(),S.d.terr);
   opts(document.getElementById('d-year'),ys.map(v=>[v,v]),S.d.year);dMonthOpts();
   opts(document.getElementById('m-uf'),(D.meta.fishnet.ufs||[]).map(u=>[u,UF_NAMES[u]||u]),S.m.uf);
   opts(document.getElementById('m-year'),ys.map(v=>[v,v]),S.m.year);
