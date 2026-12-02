@@ -127,7 +127,33 @@ def fishnet(df, uf='PA', cell_m=CELL_M):
     return cells
 
 
-def write_page_data(df, out_dir, munis=None, fishnet_ufs=None, demo=False, source=None, overlays=None):
+def _pack(d):
+    return '.'.join(f'{c}x{n}' for c, n in sorted(d.items()))
+
+
+def write_fishnet_year(cells, uf, cell_m, out, kind='hex'):
+    """Sharded layout: cells_<uf>.json (hex id, lon, lat) + fishnet_<uf>_<year>.json.
+
+    Year file: {"YYYY_MM": ["<hex id>|<land cover>|<tenure>", ...]}, classes as
+    "cls x n" joined by ".". Rows carry the hex id (not an index), so a new month only
+    rewrites the current year (plus cells_<uf> when a new hexagon appears). Returns the years written.
+    """
+    out = Path(out)
+    keys = sorted(cells, key=lambda k: str(k))
+    (out / f'cells_{uf}.json').write_text(json.dumps(
+        {'uf': uf, 'cell_m': cell_m, 'kind': kind, 'cells': [list(k) for k in keys]},
+        separators=(',', ':'), default=int), encoding='utf-8')
+    by_year = {}
+    for k in keys:
+        for ym, v in cells[k].items():
+            by_year.setdefault(ym[:4], {}).setdefault(ym, []).append(f"{k[0]}|{_pack(v['l'])}|{_pack(v['t'])}")
+    for y, months in by_year.items():
+        (out / f'fishnet_{uf}_{y}.json').write_text(
+            json.dumps(dict(sorted(months.items())), separators=(',', ':')), encoding='utf-8')
+    return sorted(by_year)
+
+
+def write_page_data(df, out_dir, munis=None, fishnet_ufs=None, demo=False, source=None, overlays=None, layout='uf', unit=None):
     """Write origin_data.json and fishnet_<uf>.json for the page."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -151,7 +177,8 @@ def write_page_data(df, out_dir, munis=None, fishnet_ufs=None, demo=False, sourc
             'source': source or 'projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_monitor_trajetory_v1',
             'months': [f'{y}_{m:02d}' for y, m in months],
             'lulc': LULC_11_NAMES, 'tenure': TENURE_NAMES, 'lulc_groups': LULC_GROUPS,
-            'fishnet': {'crs': 'EPSG:3857', 'ufs': list(fishnet_ufs), 'cell_m': fishnet_ufs},
+            'fishnet': {'crs': 'EPSG:3857', 'ufs': list(fishnet_ufs), 'cell_m': fishnet_ufs, 'layout': layout},
+            'unit': unit,
             'tenure_overlays': overlays or {},
             'n_fires': int(df['n'].sum()),
         },
@@ -164,13 +191,22 @@ def write_page_data(df, out_dir, munis=None, fishnet_ufs=None, demo=False, sourc
     (out / 'origin_data.json').write_text(
         json.dumps(data, ensure_ascii=False, separators=(',', ':'), default=int), encoding='utf-8')
 
+    years = {}
     for uf, cell_m in fishnet_ufs.items():
         cells = fishnet(df, uf, cell_m)
         kind = 'hex' if 'hex_id' in df.columns else 'square'
+        if layout == 'year':
+            years[uf] = write_fishnet_year(cells, uf, cell_m, out, kind)
+            continue
         rows = [list(k) + [per] for k, per in sorted(cells.items(), key=lambda kv: str(kv[0]))]
         (out / f'fishnet_{uf}.json').write_text(
             json.dumps({'uf': uf, 'cell_m': cell_m, 'kind': kind, 'cells': rows}, separators=(',', ':'), default=int),
             encoding='utf-8')
+    if layout == 'year':
+        f = out / 'origin_data.json'
+        d = json.loads(f.read_text(encoding='utf-8'))
+        d['meta']['fishnet']['years'] = years
+        f.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':'), default=int), encoding='utf-8')
     return out
 
 
