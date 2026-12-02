@@ -2,7 +2,7 @@
 
 🌐 Live page: [ipamamazonia.github.io/fogo-ipam/origem_fogo/](https://ipamamazonia.github.io/fogo-ipam/origem_fogo/)
 
-Where fires start: number of fires by **land cover** (MapBiomas Collection 11, legend level 1.1) and by **land tenure** (7 classes) of their origin, by state, municipality and month, plus ~5 km fishnet maps (Pará first) compared with the previous year and with the mean of earlier years.
+Where fires start: number of fire events by **land cover** (MapBiomas Collection 11, legend level 1.1) and by **land tenure** (7 classes) of their origin, by state, municipality and month, plus ~5 km fishnet maps (Pará first) compared with the previous year and with the mean of earlier years.
 
 Analysis only: it reads the existing origin product [`fire_origin/version_01`](https://github.com/mapbiomas/brazil-fire/tree/main/mapbiomas_fire_monitor/fire_origin/version_01) in the mapbiomas/brazil-fire repository (`fire_monitor_trajetory_v1`) and does not reprocess it.
 
@@ -29,7 +29,7 @@ origem_fogo/
 |---|---|
 | Fire | One `fire_cluster_id` (> 0) with at least one `fire_origin_point = 1` pixel in the month |
 | Origin class | Land cover (legend 1.1) and land tenure of the origin pixel; if a fire has several origin patches, the largest one counts |
-| Fishnet cell | 5 000 m square in Web Mercator (true side 4.92–5.00 km in Pará); value = fires whose origin falls in it |
+| Fishnet cell | 5 000 m square in Web Mercator (true side 4.92–5.00 km in Pará); value = fire events whose origin falls in it |
 | vs previous year | Same months of the previous year |
 | vs mean | Mean of the same months over all earlier years available (the trajectory product starts in 2019) |
 
