@@ -331,7 +331,7 @@ const T_BR={
 pt:{d_peak_s:'{n} origens · {p}% do acumulado',fires:'origens',k_fires:'Origens',d_k_month:'Origens em {w}',d_bars_m:'Origens em {m}, por ano',d_bars_c:'Origens de {r}, por ano',d_rank_s:'Origens em {w} e participação no total {place}.',c0s:'Origens por hexágono e classe, e participação no total',c1s:'Origens por hexágono e classe',h_n:'Origens (contagem)',mode_n:'Nº de origens',d_bars_s:'Origens por hexágono e classe no período, {a}–{b}. Linha tracejada: média dos anos anteriores.',sc_n:'Origens por hexágono de ~{km} km',m_note_n:'Cada hexágono mostra as origens por classe. Um evento de fogo com pixels de origem em mais de uma classe conta em cada uma.',d_h1:'{cls} foi a principal classe de origem {place} em {w}',d_h1_none:'Nenhuma origem {place} em {w}'},
 en:{d_peak_s:'{n} origins · {p}% of the cumulative',fires:'origins',k_fires:'Origins',d_k_month:'Origins in {w}',d_bars_m:'Origins in {m}, by year',d_bars_c:'Origins in {r}, by year',d_rank_s:'Origins in {w} and share of the total {place}.',c0s:'Origins per hexagon and class, and share of the total',c1s:'Origins per hexagon and class',h_n:'Origins (count)',mode_n:'No. of origins',d_bars_s:'Origins per hexagon and class in the period, {a}–{b}. Dashed line: mean of earlier years.',sc_n:'Origins per ~{km} km hexagon',m_note_n:'Each hexagon shows the origins by class. A fire event with origin pixels in more than one class counts in each.',d_h1:'{cls} was the main origin class {place} in {w}',d_h1_none:'No origin {place} in {w}'},
 es:{d_peak_s:'{n} orígenes · {p}% del acumulado',fires:'orígenes',k_fires:'Orígenes',d_k_month:'Orígenes en {w}',d_bars_m:'Orígenes en {m}, por año',d_bars_c:'Orígenes de {r}, por año',d_rank_s:'Orígenes en {w} y participación en el total {place}.',c0s:'Orígenes por hexágono y clase, y participación en el total',c1s:'Orígenes por hexágono y clase',h_n:'Orígenes (conteo)',mode_n:'Nº de orígenes',d_bars_s:'Orígenes por hexágono y clase en el período, {a}–{b}. Línea discontinua: promedio de los años anteriores.',sc_n:'Orígenes por hexágono de ~{km} km',m_note_n:'Cada hexágono muestra los orígenes por clase. Un evento de fuego con píxeles de origen en más de una clase cuenta en cada una.',d_h1:'{cls} fue la principal clase de origen {place} en {w}',d_h1_none:'Ningún origen {place} en {w}'}};
-const isBR=()=>{try{return CUT==='br';}catch(e){return false;}};
+const isBR=()=>{try{return D&&D.meta&&D.meta.unit?D.meta.unit==='origin':CUT==='br';}catch(e){return CUT==='br';}};
 const t=(k,v={})=>((isBR()&&T_BR[LANG][k])||T[LANG][k]||T.pt[k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const fmt=n=>Math.round(n).toLocaleString(LANG==='en'?'en-US':'pt-BR');
 const pct=(a,b)=>b>0?((a-b)/b*100):null;
@@ -634,10 +634,10 @@ function renderD(){
 
 // ---------------------------------------------------------------- Focos x origens
 const FOC={};let CF=null,F_RUN=0;
-async function focos(){const k=(S.f.dim==='t'?'t_':'')+(CUT==='br'?'br':'pa');if(!FOC[k]){const r=await fetch(`data/focos_${k}.json`);if(!r.ok)throw new Error('focos '+r.status);FOC[k]=await r.json();}if(!Object.keys(MU_ALL).length)Object.assign(MU_ALL,await (await fetch('data/munis.json')).json());return FOC[k];}
+async function focos(){const k=(S.f.dim==='t'?'t_':'')+(ufsOf().length>1?'br':'pa');if(!FOC[k]){const r=await fetch(`data/focos_${k}.json`);if(!r.ok)throw new Error('focos '+r.status);FOC[k]=await r.json();}if(!Object.keys(MU_ALL).length)Object.assign(MU_ALL,await (await fetch('data/munis.json')).json());return FOC[k];}
 async function renderF(){
   const run=++F_RUN,cut=CUT,dim=S.f.dim,rows=await focos();if(run!==F_RUN||cut!==CUT||dim!==S.f.dim)return;
-  const f=S.f,y=+f.year,months=periodMonths(f.period).filter(m=>hasMonth(y,m)),br=CUT==='br',u=t(br?'u_org':'u_fire'),ul=u.toLowerCase();
+  const f=S.f,y=+f.year,months=periodMonths(f.period).filter(m=>hasMonth(y,m)),br=isBR(),u=t(br?'u_org':'u_fire'),ul=u.toLowerCase();
   const pl=months.length?periodLabel(months[0]+'-'+months.at(-1)):periodLabel(f.period);
   const inT=c=>f.terr==='BR'||UF_CODE[Math.floor(c/100000)]===f.terr,MN=MONTHS[LANG];
   const a={mon:{},cls:{},key:{}},o={mon:{},cls:{},key:{}},byUF=f.terr==='BR',keyOf=c=>byUF?UF_CODE[Math.floor(c/100000)]:String(c);
@@ -661,7 +661,7 @@ async function renderF(){
   const ks=[...new Set([...Object.keys(a.key),...Object.keys(o.key)])].sort((p,q)=>(a.key[q]||0)-(a.key[p]||0));
   document.getElementById('f-c3-t').textContent=t('f_rank',{w:t(byUF?'f_uf':'f_mu'),p:pl,y});document.getElementById('f-c3-s').textContent=t('f_rank_s');
   document.getElementById('f-c3').innerHTML=`<thead><tr><th>${t(byUF?'name_uf':'name_mu')}</th><th>${t('fo')}</th><th>${u}</th><th>${t('fr',{u})}</th></tr></thead><tbody>`+ks.map(k=>`<tr><td>${nm(k)}</td><td>${fmt(a.key[k]||0)}</td><td>${fmt(o.key[k]||0)}</td><td>${fr(ratio(o.key[k],a.key[k]||0))}</td></tr>`).join('')+'</tbody>';
-  const b=[CUT==='br'?'br-hexclasse':CUT==='r0'?'pa-r0':'pa-r01',f.terr,y,periodSlug(months.length?months[0]+'-'+months.at(-1):f.period)],rr=(n,d)=>{const v=ratio(n,d);return v==null?null:+v.toFixed(1);};
+  const b=[isBR()?'br-hexclasse':(ufsOf().length>1?'br-':'pa-')+CUT,f.terr,y,periodSlug(months.length?months[0]+'-'+months.at(-1):f.period)],rr=(n,d)=>{const v=ratio(n,d);return v==null?null:+v.toFixed(1);};
   EXP['f-c1']=()=>({file:fname('focos',...b,'mensal'),rows:[[t('h_year'),t('h_month'),cntU(t('fo')),cntU(u),t('fr',{u})]].concat(ms.map(m=>[y,MN[m-1],a.mon[m]||0,o.mon[m]||0,rr(o.mon[m],a.mon[m]||0)]))});
   EXP['f-c2']=()=>({file:fname('focos',...b,dim==='t'?'fundiario':'cobertura'),rows:[[t('h_cls'),cntU(t('fo')),cntU(u)].concat(dim==='t'?[t('fr',{u})]:[])].concat(cl.map(c=>[L[c],a.cls[c]||0,o.cls[c]||0].concat(dim==='t'?[rr(o.cls[c],a.cls[c]||0)]:[])))});
   EXP['f-c3']=()=>({file:fname('focos',...b,byUF?'uf':'municipio'),rows:[[byUF?t('h_uf'):t('h_code'),t(byUF?'name_uf':'name_mu'),cntU(t('fo')),cntU(u),t('fr',{u})]].concat(ks.map(k=>[k,nm(k),a.key[k]||0,o.key[k]||0,rr(o.key[k],a.key[k]||0)]))});
@@ -689,7 +689,8 @@ function mapPanels(){const m=S.m;
   if(m.dim==='t')return classOrder('t').map(c=>({name:D.meta.tenure[c],cls:[c],color:TENURE_COLORS[c]}));
   if(m.grp==='g')return Object.entries(D.meta.lulc_groups).map(([g,cs])=>({name:g,cls:cs,color:GROUP_COLORS[g]}));
   return classOrder('l').map(c=>({name:D.meta.lulc[c],cls:[c],color:LULC_COLORS[c]}));}
-function cellCount(per,y,months,dim,cls){let s=0;for(const mo of months){const r=per[`${y}_${String(mo).padStart(2,'0')}`];if(!r)continue;const o=r[dim];for(const c of cls)s+=o[c]||0;}return s;}
+const MKEY=[...Array(13).keys()].map(m=>String(m).padStart(2,'0'));
+function cellCount(per,y,months,dim,cls){let s=0;for(const mo of months){const r=per[y+'_'+MKEY[mo]];if(!r)continue;const o=r[dim];for(const c of cls)s+=o[c]||0;}return s;}
 function seqColor(n){let k=-1;for(let i=0;i<SEQ_BINS.length;i++)if(n>=SEQ_BINS[i])k=i;return k<0?null:SEQ[k];}
 function divColor(d){if(Math.abs(d)<0.5)return DIV_ZERO;const a=Math.abs(d);let k=0;for(let i=0;i<DIV_BINS.length;i++)if(a>=DIV_BINS[i])k=i;return d>0?DIV_POS[k]:DIV_NEG[DIV_NEG.length-1-k];}
 const FN_CACHE={},CUT_CACHE={};
@@ -700,6 +701,7 @@ async function loadCut(c){
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   drawWindow();
   const us=ufsOf();for(const o of [S.q,S.d,S.f]){if(us.length===1)o.terr=us[0];else if(us.length>1&&c==='br')o.terr='BR';}}
+function pickUF(){const l=D.meta.fishnet.ufs||[];return [S.q.terr,'PA'].find(u=>l.includes(u))||l[0];}
 function ufsOf(){return Object.keys(UF_NAMES).filter(u=>D.state_month.some(r=>r[0]===u));}
 function terrOpts(){const us=ufsOf(),l=us.map(u=>[u,UF_NAMES[u]]);return us.length>1?[['BR',t('brasil')]].concat(l):l;}
 // windows with data for each area; others stay disabled
@@ -715,16 +717,28 @@ function drawWindow(){drawUnits();const a=areaOf(),w=winOf();
 async function setCut(c){
   if(c===CUT)return;await loadCut(c);
   const ys=yearsAvail().map(String),last=ys.at(-1);for(const o of [S.q,S.m,S.d,S.f])if(o.year!=null&&!ys.includes(String(o.year)))o.year=last;
-  if(!(D.meta.fishnet.ufs||[]).includes(S.m.uf))S.m.uf=(D.meta.fishnet.ufs||['PA'])[0];
+  if(!(D.meta.fishnet.ufs||[]).includes(S.m.uf))S.m.uf=pickUF();
   await loadUF(S.m.uf);MAPS.forEach(mp=>mp.remove());MAPS=[];
   const u=new URL(location);u.searchParams.set('origem',c);history.replaceState(null,'',u);
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();renderQ();renderAbout();if(tab==='m')renderM();if(tab==='d')renderD();if(tab==='f')renderF();}
+const FN_MAX=3;
+function unpackCls(s){const o={};if(s)for(const p of s.split('.')){const[c,n]=p.split('x');o[c]=+n;}return o;}
+// sharded layout (meta.fishnet.layout==='year'): cells_<UF>.json + fishnet_<UF>_<YYYY>.json -> same shape as fishnet_<UF>.json
+async function fetchFN(uf){
+  if(D.meta.fishnet.layout!=='year')return await (await fetch(`data/${CUT}/fishnet_${uf}.json`)).json();
+  const yrs=(D.meta.fishnet.years||{})[uf]||[];
+  const [cd,...ys]=await Promise.all([fetch(`data/${CUT}/cells_${uf}.json`).then(r=>r.json())].concat(yrs.map(y=>fetch(`data/${CUT}/fishnet_${uf}_${y}.json`).then(r=>r.json()))));
+  const by=new Map(cd.cells.map(r=>[String(r[0]),[r[0],r[1],r[2],{}]]));
+  for(const yd of ys)for(const [ym,rows] of Object.entries(yd))for(const row of rows){const[h,l,t]=row.split('|');const c=by.get(h);if(c)c[3][ym]={l:unpackCls(l),t:unpackCls(t)};}
+  return {uf:cd.uf,cell_m:cd.cell_m,kind:cd.kind,cells:[...by.values()]};}
 async function loadUF(uf){
   const ck=CUT+'|'+uf;
-  if(!FN_CACHE[ck]){const fn=await (await fetch(`data/${CUT}/fishnet_${uf}.json`)).json();let ol=null;
+  if(!FN_CACHE[ck]){const fn=await fetchFN(uf);let ol=null;
     try{const r=await fetch(`data/outline_${uf}.json`);if(r.ok)ol=await r.json();}catch(e){}
     FN_CACHE[ck]={fn,ol};}
-  FN=FN_CACHE[ck].fn;OUTLINE=FN_CACHE[ck].ol;
+  const v=FN_CACHE[ck];delete FN_CACHE[ck];FN_CACHE[ck]=v;   // most recent last
+  for(const k of Object.keys(FN_CACHE).slice(0,-FN_MAX))delete FN_CACHE[k];
+  FN=v.fn;OUTLINE=v.ol;
   document.getElementById('m-ten-wrap').hidden=!((D.meta.tenure_overlays||{})[uf]);
 }
 function renderM(){
@@ -860,7 +874,7 @@ function fillFilters(){
 }
 async function boot(){
   await loadCut(CUT);
-  S.m.uf=(D.meta.fishnet.ufs||['PA'])[0];await loadUF(S.m.uf);
+  S.m.uf=pickUF();await loadUF(S.m.uf);
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   document.getElementById('m-uf').onchange=async e=>{S.m.uf=e.target.value;await loadUF(S.m.uf);MAPS.forEach(mp=>mp.remove());MAPS=[];renderM();};
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();
