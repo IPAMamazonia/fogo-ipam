@@ -35,7 +35,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 section.tab{display:none}section.tab.on{display:block}
 .filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);
   border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.filters label,.filters .fgrp{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 select{font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:120px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:7px 12px;font:600 12px Montserrat,sans-serif;color:var(--muted);cursor:pointer}
@@ -129,6 +129,7 @@ tr:hover td{background:#FDF1EF}
 .ctype{margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lbltgl{font:600 11px Montserrat,sans-serif;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer}.lbltgl.on{background:var(--red);border-color:var(--red);color:#fff}.ctype .seg button{padding:4px 10px;font-size:11px}
 .offh{display:none!important}
 .blockh{font-size:16px;font-weight:800;color:var(--ink);margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
+.fgrp>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.filters .lays{display:flex;gap:4px 12px;flex-wrap:wrap;padding-top:6px}.filters .lays label{flex-direction:row;align-items:center;gap:4px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}.filters .lays label.na{opacity:.45;cursor:not-allowed}
 .msel{position:relative}.msb{font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:240px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0}.msb .mst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msb[disabled]{opacity:.5;cursor:default}
 .msp{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;width:280px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px;text-transform:none;letter-spacing:0;font-weight:500}.msp[hidden]{display:none}
 .msp input[type=search]{width:100%;box-sizing:border-box;font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.msp .mact{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:12px;color:var(--muted)}.msp .mact a{color:var(--red)}
@@ -243,8 +244,12 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
       <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><small data-t="w_help">Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</small></div>
     <label><span data-t="f_uf">Estado</span><div class="msel" id="m-uf"></div></label>
     <label><span data-t="f_bio">Bioma</span><div class="msel" id="m-bio"></div></label>
-    <label><span data-t="f_cov">Cobertura</span><select id="m-lc" class="clssel"></select></label>
-    <label><span data-t="f_tenf">Fundiário</span><select id="m-tc" class="clssel"></select></label>
+    <div class="fgrp"><span data-t="f_maps">Mapas</span><div class="seg" id="m-mm"><button data-v="one" data-t="mm_one">Um mapa</button><button data-v="many" class="on" data-t="mm_many">Um por classe</button></div></div>
+    <div class="fgrp" id="m-base-wrap"><span data-t="f_base">Um mapa por</span><div class="seg" id="m-base"><button data-v="l" class="on" data-t="base_l">Cobertura</button><button data-v="t" data-t="base_t">Fundiário</button></div></div>
+    <div class="fgrp" id="m-grp-wrap"><span data-t="f_grp">Cobertura em</span><div class="seg" id="m-grp"><button data-v="g" class="on" data-t="grp_g">3 grupos</button><button data-v="c" data-t="grp_c">Classes</button></div></div>
+    <label><span data-t="f_cov">Cobertura</span><div class="msel" id="m-lc"></div></label>
+    <label><span data-t="f_tenf">Fundiário</span><div class="msel" id="m-tc"></div></label>
+    <div class="fgrp"><span data-t="f_lay">Camadas</span><div class="lays" id="m-lay"><label><input type="checkbox" data-k="uf"><span data-t="lay_uf">Estados</span></label><label><input type="checkbox" data-k="bio"><span data-t="lay_bio">Biomas</span></label><label><input type="checkbox" data-k="mu"><span data-t="lay_mu">Municípios</span></label><label><input type="checkbox" data-k="grid"><span data-t="lay_grid">Malha</span></label></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_year">Ano</span> <b id="m-yr-v"></b></span><div class="single" id="m-yr"></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_mos">Meses</span> <b id="m-mo-v"></b></span><div class="dual" id="m-mo"></div></div>
     <label><span data-t="f_show">Mostrar</span>
@@ -254,6 +259,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
   <div class="card" style="padding:10px 14px" id="m-scale-card">
     <div class="scale" id="m-scale" style="padding-right:230px"></div>
     <div class="note" id="m-note"></div>
+    <div class="note" id="m-mnote"></div>
   </div>
   <div class="card note" id="m-load" hidden><progress id="m-load-p" max="1" value="0" style="width:100%"></progress><div id="m-load-t"></div></div>
   <div class="maps" id="maps"></div>
@@ -419,9 +425,9 @@ es:{un_h:'número de focos de calor: detecciones del satélite de referencia, no
  flt:'Filtro: {c}',flt_grp:'Filtro: {c} (el flujo muestra su grupo, {g})',w_r01:'Primer 10% del evento de fuego'}};
 const T3={pt:{f_cov:"Cobertura",f_tenf:"Fundiário",f_yrs:"Anos",f_mos:"Meses",all_cov:"Todas as coberturas",all_ten:"Todas as categorias",hn_m_t:"Focos de calor por mês",hn_y_t:"Focos de calor por ano",hn_m_s:"Barras: os anos escolhidos. Linha tracejada: média dos anos anteriores a {y}.",hn_y_s:"Meses {p}. Anos do filtro em vermelho. Linha tracejada: média dos anos anteriores a {y0}.",v_m:"Por mês",v_y:"Por ano",chips_t:"Anos no gráfico:",chips_auto:"Automático",k_prevp:"vs período anterior {a}",k_meanp:"vs média {a}–{b}",k_main:"Principais cobertura e fundiário",hg_t:"Natural, antrópico e outros",hg_s:"Cobertura 1.1 agrupada: natural (classes 1–4), antrópico (5–9) e outros. {p} · {y}.",ct_ring:"Anel duplo",hl_t:"Por uso e cobertura (legenda 1.1)",hl_s:"{p} · {y}. Considera o território e o filtro fundiário; a cobertura escolhida fica em destaque.",ht_t:"Por categoria fundiária",ht_s:"{p} · {y}. Considera o território e o filtro de cobertura; a categoria escolhida fica em destaque.",ct_pm:"Por mês",ct_py:"Por ano",ax_grp:"Grupo de cobertura",ax_pct:"% dos focos do grupo",x_100:"Categoria fundiária dentro de cada grupo de cobertura (100%)",hx_t:"De que cobertura para qual categoria fundiária · {p} · {y}",hr_uf:"Estados com mais focos de calor",hr_mu:"Municípios com mais focos de calor",hr_s:"{p} · {y}",hr_many:"Escolha no máximo 6 anos no filtro para ver os municípios."},en:{f_cov:"Land cover",f_tenf:"Land tenure",f_yrs:"Years",f_mos:"Months",all_cov:"All land covers",all_ten:"All categories",hn_m_t:"Hotspots by month",hn_y_t:"Hotspots by year",hn_m_s:"Bars: the chosen years. Dashed line: mean of the years before {y}.",hn_y_s:"Months {p}. Filter years in red. Dashed line: mean of the years before {y0}.",v_m:"By month",v_y:"By year",chips_t:"Years in the chart:",chips_auto:"Automatic",k_prevp:"vs previous period {a}",k_meanp:"vs mean {a}–{b}",k_main:"Main land cover and tenure",hg_t:"Natural, anthropic and other",hg_s:"Grouped land cover 1.1: natural (classes 1–4), anthropic (5–9) and other. {p} · {y}.",ct_ring:"Double ring",hl_t:"By land use and cover (legend 1.1)",hl_s:"{p} · {y}. Uses the territory and the tenure filter; the chosen cover is highlighted.",ht_t:"By land-tenure category",ht_s:"{p} · {y}. Uses the territory and the cover filter; the chosen category is highlighted.",ct_pm:"By month",ct_py:"By year",ax_grp:"Land-cover group",ax_pct:"% of the group hotspots",x_100:"Land tenure within each land-cover group (100%)",hx_t:"From which cover to which land tenure · {p} · {y}",hr_uf:"States with most hotspots",hr_mu:"Municipalities with most hotspots",hr_s:"{p} · {y}",hr_many:"Choose at most 6 years in the filter to see municipalities."},es:{f_cov:"Cobertura",f_tenf:"Tenencia",f_yrs:"Años",f_mos:"Meses",all_cov:"Todas las coberturas",all_ten:"Todas las categorías",hn_m_t:"Focos de calor por mes",hn_y_t:"Focos de calor por año",hn_m_s:"Barras: los años elegidos. Línea discontinua: promedio de los años anteriores a {y}.",hn_y_s:"Meses {p}. Años del filtro en rojo. Línea discontinua: promedio de los años anteriores a {y0}.",v_m:"Por mes",v_y:"Por año",chips_t:"Años en el gráfico:",chips_auto:"Automático",k_prevp:"vs período anterior {a}",k_meanp:"vs promedio {a}–{b}",k_main:"Cobertura y tenencia principales",hg_t:"Natural, antrópico y otros",hg_s:"Cobertura 1.1 agrupada: natural (clases 1–4), antrópico (5–9) y otros. {p} · {y}.",ct_ring:"Anillo doble",hl_t:"Por uso y cobertura (leyenda 1.1)",hl_s:"{p} · {y}. Considera el territorio y el filtro de tenencia; la cobertura elegida queda resaltada.",ht_t:"Por categoría de tenencia",ht_s:"{p} · {y}. Considera el territorio y el filtro de cobertura; la categoría elegida queda resaltada.",ct_pm:"Por mes",ct_py:"Por año",ax_grp:"Grupo de cobertura",ax_pct:"% de los focos del grupo",x_100:"Tenencia dentro de cada grupo de cobertura (100%)",hx_t:"De qué cobertura a qué tenencia · {p} · {y}",hr_uf:"Estados con más focos de calor",hr_mu:"Municipios con más focos de calor",hr_s:"{p} · {y}",hr_many:"Elija como máximo 6 años en el filtro para ver los municipios."}};
 for(const l in T2)Object.assign(T[l],T2[l],T3[l]);
-Object.assign(T.pt,{all_uf:'Todos os estados',all_uf_br:'Brasil · todos os estados',uf_n:'{n} estados',bio_n:'{n} biomas',ms_search:'Buscar…',m_loading:'Carregando o mapa: {a} de {b} arquivos',m_cross_pick:'Escolha uma classe em pelo menos uma das gavetas (cobertura ou fundiário) para cruzar.',q_bio_na:'Bioma nos focos de origem: em preparação (depende das agregações com bioma).',m_cross_na:'Cobertura × fundiário por célula: em preparação. Os arquivos de células hoje têm cobertura e fundiário separados; escolha só uma das duas gavetas.',m_bio_na:'Bioma por célula: em preparação (depende de novos dados).',lbln:'Rótulos',lbln_tip:'Mostra o número de focos (resumido, ex.: 4,5k) em cada barra ou ponto',mu_n:'{n} municípios',mu_clear:'Limpar seleção',mu_search:'Buscar município…',lbl:'Rótulos e %',lbl_tip:'Mostra o % (e o valor, quando couber) em cada barra',v_c:'Acumulado',v_l:'Linhas',hn_c_t:'Acumulado no ano',hn_c_s:'Soma mês a mês ({p}) dos anos escolhidos: {y}.',hn_l_t:'Uma linha por ano',hn_l_s:'Focos por mês ({p}) dos anos escolhidos: {y}.',c_band:'p10–p90 ({a})',c_med:'mediana ({a})',sk_tot:'{p} do total',sk_of:'{p} de {x}',f_bio:'Bioma',all_bio:'Todos os biomas',hr_bio:'Focos de calor por bioma',f_mun:'Município',qr_uf:'Estados com mais focos de origem',all_mun:'Todos os municípios',both_note:'Cobertura × fundiário juntos só existem por grupo (natural, antrópico, outros): os números são do grupo da cobertura escolhida, não só da classe.'});
-Object.assign(T.en,{all_uf:'All states',all_uf_br:'Brazil · all states',uf_n:'{n} states',bio_n:'{n} biomes',ms_search:'Search…',m_loading:'Loading the map: {a} of {b} files',m_cross_pick:'Pick one class in at least one of the drawers (cover or tenure) to cross them.',q_bio_na:'Biome in origin hotspots: in preparation (needs aggregations with biome).',m_cross_na:'Land cover × tenure per cell: in preparation. The cell files hold cover and tenure separately for now; pick only one of the two drawers.',m_bio_na:'Biome per cell: in preparation (needs new data).',lbln:'Labels',lbln_tip:'Shows the number of hotspots (abbreviated, e.g. 4.5k) on each bar or point',mu_n:'{n} municipalities',mu_clear:'Clear selection',mu_search:'Search municipality…',lbl:'Labels and %',lbl_tip:'Shows the % (and the value, when it fits) on each bar',v_c:'Cumulative',v_l:'Lines',hn_c_t:'Cumulative in the year',hn_c_s:'Month-by-month sum ({p}) of the chosen years: {y}.',hn_l_t:'One line per year',hn_l_s:'Hotspots per month ({p}) of the chosen years: {y}.',c_band:'p10–p90 ({a})',c_med:'median ({a})',sk_tot:'{p} of total',sk_of:'{p} of {x}',f_bio:'Biome',all_bio:'All biomes',hr_bio:'Hotspots by biome',f_mun:'Municipality',qr_uf:'States with most origin hotspots',all_mun:'All municipalities',both_note:'Land cover × land tenure together only exist by group (natural, anthropic, other): the numbers are for the group of the chosen cover, not only the class.'});
-Object.assign(T.es,{all_uf:'Todos los estados',all_uf_br:'Brasil · todos los estados',uf_n:'{n} estados',bio_n:'{n} biomas',ms_search:'Buscar…',m_loading:'Cargando el mapa: {a} de {b} archivos',m_cross_pick:'Elija una clase en al menos una de las gavetas (cobertura o tenencia) para cruzarlas.',q_bio_na:'Bioma en los focos de origen: en preparación (necesita agregaciones con bioma).',m_cross_na:'Cobertura × tenencia por celda: en preparación. Los archivos de celdas tienen cobertura y tenencia por separado por ahora; elija solo una de las dos gavetas.',m_bio_na:'Bioma por celda: en preparación (necesita datos nuevos).',lbln:'Etiquetas',lbln_tip:'Muestra el número de focos (resumido, ej.: 4,5k) en cada barra o punto',mu_n:'{n} municipios',mu_clear:'Limpiar selección',mu_search:'Buscar municipio…',lbl:'Etiquetas y %',lbl_tip:'Muestra el % (y el valor, cuando cabe) en cada barra',v_c:'Acumulado',v_l:'Líneas',hn_c_t:'Acumulado en el año',hn_c_s:'Suma mes a mes ({p}) de los años elegidos: {y}.',hn_l_t:'Una línea por año',hn_l_s:'Focos por mes ({p}) de los años elegidos: {y}.',c_band:'p10–p90 ({a})',c_med:'mediana ({a})',sk_tot:'{p} del total',sk_of:'{p} de {x}',f_bio:'Bioma',all_bio:'Todos los biomas',hr_bio:'Focos de calor por bioma',f_mun:'Municipio',qr_uf:'Estados con más focos de origen',all_mun:'Todos los municipios',both_note:'Cobertura × tenencia juntas solo existen por grupo (natural, antrópico, otros): los números son del grupo de la cobertura elegida, no solo de la clase.'});
+Object.assign(T.pt,{f_maps:'Mapas',mm_one:'Um mapa',mm_many:'Um por classe',f_base:'Um mapa por',base_l:'Cobertura',base_t:'Fundiário',f_grp:'Cobertura em',grp_g:'3 grupos',grp_c:'Classes',f_lay:'Camadas',lay_uf:'Estados',lay_bio:'Biomas',lay_mu:'Municípios',lay_grid:'Malha',m_lay_na:'Camada em preparação (aguarda os dados de limites).',cls_n:'{n} classes',m_all_cls:'Todas as classes juntas',m_mn_one:'Um mapa com os eventos de todas as classes juntas. Cobertura e fundiário escolhidos filtram os eventos.',m_mn_l:'Um mapa por classe de cobertura. As categorias fundiárias escolhidas filtram os eventos.',m_mn_g:'Um mapa por grupo de cobertura (natural, antrópico, outros). As categorias fundiárias escolhidas filtram os eventos.',m_mn_t:'Um mapa por categoria fundiária. As classes de cobertura escolhidas filtram os eventos.',all_uf:'Todos os estados',all_uf_br:'Brasil · todos os estados',uf_n:'{n} estados',bio_n:'{n} biomas',ms_search:'Buscar…',m_loading:'Carregando o mapa: {a} de {b} arquivos',m_cross_pick:'Escolha uma classe em pelo menos uma das gavetas (cobertura ou fundiário) para cruzar.',q_bio_na:'Bioma nos focos de origem: em preparação (depende das agregações com bioma).',m_cross_na:'Cobertura × fundiário por célula: em preparação. Os arquivos de células hoje têm cobertura e fundiário separados; escolha só uma das duas gavetas.',m_bio_na:'Bioma por célula: em preparação (depende de novos dados).',lbln:'Rótulos',lbln_tip:'Mostra o número de focos (resumido, ex.: 4,5k) em cada barra ou ponto',mu_n:'{n} municípios',mu_clear:'Limpar seleção',mu_search:'Buscar município…',lbl:'Rótulos e %',lbl_tip:'Mostra o % (e o valor, quando couber) em cada barra',v_c:'Acumulado',v_l:'Linhas',hn_c_t:'Acumulado no ano',hn_c_s:'Soma mês a mês ({p}) dos anos escolhidos: {y}.',hn_l_t:'Uma linha por ano',hn_l_s:'Focos por mês ({p}) dos anos escolhidos: {y}.',c_band:'p10–p90 ({a})',c_med:'mediana ({a})',sk_tot:'{p} do total',sk_of:'{p} de {x}',f_bio:'Bioma',all_bio:'Todos os biomas',hr_bio:'Focos de calor por bioma',f_mun:'Município',qr_uf:'Estados com mais focos de origem',all_mun:'Todos os municípios',both_note:'Cobertura × fundiário juntos só existem por grupo (natural, antrópico, outros): os números são do grupo da cobertura escolhida, não só da classe.'});
+Object.assign(T.en,{f_maps:'Maps',mm_one:'One map',mm_many:'One per class',f_base:'One map per',base_l:'Land cover',base_t:'Land tenure',f_grp:'Cover as',grp_g:'3 groups',grp_c:'Classes',f_lay:'Layers',lay_uf:'States',lay_bio:'Biomes',lay_mu:'Municipalities',lay_grid:'Grid',m_lay_na:'Layer in preparation (waiting for the boundary data).',cls_n:'{n} classes',m_all_cls:'All classes together',m_mn_one:'One map with the events of all classes together. The chosen cover and tenure classes filter the events.',m_mn_l:'One map per land cover class. The chosen tenure categories filter the events.',m_mn_g:'One map per cover group (natural, anthropic, other). The chosen tenure categories filter the events.',m_mn_t:'One map per tenure category. The chosen cover classes filter the events.',all_uf:'All states',all_uf_br:'Brazil · all states',uf_n:'{n} states',bio_n:'{n} biomes',ms_search:'Search…',m_loading:'Loading the map: {a} of {b} files',m_cross_pick:'Pick one class in at least one of the drawers (cover or tenure) to cross them.',q_bio_na:'Biome in origin hotspots: in preparation (needs aggregations with biome).',m_cross_na:'Land cover × tenure per cell: in preparation. The cell files hold cover and tenure separately for now; pick only one of the two drawers.',m_bio_na:'Biome per cell: in preparation (needs new data).',lbln:'Labels',lbln_tip:'Shows the number of hotspots (abbreviated, e.g. 4.5k) on each bar or point',mu_n:'{n} municipalities',mu_clear:'Clear selection',mu_search:'Search municipality…',lbl:'Labels and %',lbl_tip:'Shows the % (and the value, when it fits) on each bar',v_c:'Cumulative',v_l:'Lines',hn_c_t:'Cumulative in the year',hn_c_s:'Month-by-month sum ({p}) of the chosen years: {y}.',hn_l_t:'One line per year',hn_l_s:'Hotspots per month ({p}) of the chosen years: {y}.',c_band:'p10–p90 ({a})',c_med:'median ({a})',sk_tot:'{p} of total',sk_of:'{p} of {x}',f_bio:'Biome',all_bio:'All biomes',hr_bio:'Hotspots by biome',f_mun:'Municipality',qr_uf:'States with most origin hotspots',all_mun:'All municipalities',both_note:'Land cover × land tenure together only exist by group (natural, anthropic, other): the numbers are for the group of the chosen cover, not only the class.'});
+Object.assign(T.es,{f_maps:'Mapas',mm_one:'Un mapa',mm_many:'Uno por clase',f_base:'Un mapa por',base_l:'Cobertura',base_t:'Tenencia',f_grp:'Cobertura en',grp_g:'3 grupos',grp_c:'Clases',f_lay:'Capas',lay_uf:'Estados',lay_bio:'Biomas',lay_mu:'Municipios',lay_grid:'Malla',m_lay_na:'Capa en preparación (espera los datos de límites).',cls_n:'{n} clases',m_all_cls:'Todas las clases juntas',m_mn_one:'Un mapa con los eventos de todas las clases juntas. La cobertura y la tenencia elegidas filtran los eventos.',m_mn_l:'Un mapa por clase de cobertura. Las categorías de tenencia elegidas filtran los eventos.',m_mn_g:'Un mapa por grupo de cobertura (natural, antrópico, otros). Las categorías de tenencia elegidas filtran los eventos.',m_mn_t:'Un mapa por categoría de tenencia. Las clases de cobertura elegidas filtran los eventos.',all_uf:'Todos los estados',all_uf_br:'Brasil · todos los estados',uf_n:'{n} estados',bio_n:'{n} biomas',ms_search:'Buscar…',m_loading:'Cargando el mapa: {a} de {b} archivos',m_cross_pick:'Elija una clase en al menos una de las gavetas (cobertura o tenencia) para cruzarlas.',q_bio_na:'Bioma en los focos de origen: en preparación (necesita agregaciones con bioma).',m_cross_na:'Cobertura × tenencia por celda: en preparación. Los archivos de celdas tienen cobertura y tenencia por separado por ahora; elija solo una de las dos gavetas.',m_bio_na:'Bioma por celda: en preparación (necesita datos nuevos).',lbln:'Etiquetas',lbln_tip:'Muestra el número de focos (resumido, ej.: 4,5k) en cada barra o punto',mu_n:'{n} municipios',mu_clear:'Limpiar selección',mu_search:'Buscar municipio…',lbl:'Etiquetas y %',lbl_tip:'Muestra el % (y el valor, cuando cabe) en cada barra',v_c:'Acumulado',v_l:'Líneas',hn_c_t:'Acumulado en el año',hn_c_s:'Suma mes a mes ({p}) de los años elegidos: {y}.',hn_l_t:'Una línea por año',hn_l_s:'Focos por mes ({p}) de los años elegidos: {y}.',c_band:'p10–p90 ({a})',c_med:'mediana ({a})',sk_tot:'{p} del total',sk_of:'{p} de {x}',f_bio:'Bioma',all_bio:'Todos los biomas',hr_bio:'Focos de calor por bioma',f_mun:'Municipio',qr_uf:'Estados con más focos de origen',all_mun:'Todos los municipios',both_note:'Cobertura × tenencia juntas solo existen por grupo (natural, antrópico, otros): los números son del grupo de la cobertura elegida, no solo de la clase.'});
 const isBR=()=>{try{return D&&D.meta&&D.meta.unit?D.meta.unit==='origin':CUT==='br';}catch(e){return CUT==='br';}};
 const t=(k,v={})=>((isBR()&&T_BR[LANG][k])||T[LANG][k]||T.pt[k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const fmt=n=>Math.round(n).toLocaleString(LANG==='en'?'en-US':'pt-BR');
@@ -429,7 +435,7 @@ const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
 // ---------------------------------------------------------------- state
 let D=null,FN=null;
-const S={q:{dim:'l',cls:null,lc:null,tc:null,bio:[],both:false,gran:'m',cy:null,terr:'BR',year:null,y0:null,period:'1-12'},m:{ufs:[],bios:[],dim:'l',grp:'g',cls:null,lsel:'lg',tsel:'',year:null,period:'10-11',mode:'n',ten:'0'},
+const S={q:{dim:'l',cls:null,lc:null,tc:null,bio:[],both:false,gran:'m',cy:null,terr:'BR',year:null,y0:null,period:'1-12'},m:{ufs:[],bios:[],dim:'l',grp:'g',cls:null,mm:'many',base:'l',lf:[],tf:[],lay:{uf:true,bio:false,mu:true,grid:false},year:null,period:'10-11',mode:'n',ten:'0'},
   h:{terr:'BR',mus:[],bi:null,lc:null,tc:null,y0:null,y1:null,m0:1,m1:12,gran:'m',cy:null}};
 let tab={'#mapas':'m','#metodo':'a','#origens':'q','#focos':'h'}[location.hash]||'h';
 // class filter: one select for land cover and land tenure; value 'l' | 'l:5' | 't' | 't:3' (maps also 'lg' = grouped cover)
@@ -529,6 +535,44 @@ function msel(id,items,sel,o){const el=document.getElementById(id),on=new Set(se
 function fillMsQ(skip){const q=S.q,qu=()=>q.terr==='BR'?[]:q.terr.split('+'),c=casc(qu(),q.bio,ufsOf());
   if(skip!=='q-terr')msel('q-terr',c.us.map(u=>[u,`${UF_NAMES[u]} (${u})`]),qu().filter(u=>c.us.includes(u)),{all:t('all_uf_br'),n:n=>t('uf_n',{n}),on:arr=>{q.terr=terrOfUfs(arr);const c2=casc(arr,q.bio,ufsOf());q.bio=q.bio.filter(b=>c2.bs.some(x=>x[0]===b));fillMsQ('q-terr');deb('q',renderQ);}});
   if(skip!=='q-bi')msel('q-bi',c.bs,q.bio.filter(b=>c.bs.some(x=>x[0]===b)),{all:t('all_bio'),n:n=>t('bio_n',{n}),disabled:!c.has&&!D.meta.bioma,title:D.meta.bioma?'':t('q_bio_na'),on:arr=>{q.bio=arr;const c2=casc(qu(),arr,ufsOf());q.terr=terrOfUfs(qu().filter(u=>c2.us.includes(u)));fillMsQ('q-bi');deb('q',renderQ);}});}
+function fillMsMC(){const m=S.m,N=classNames,li=classOrder('l').map(c=>[String(c),N('l')[c]]),ti=classOrder('t').map(c=>[String(c),N('t')[c]]);
+  msel('m-lc',li,m.lf,{all:t('all_cov'),n:n=>t('cls_n',{n}),on:a=>{m.lf=a;deb('m',renderM);}});
+  msel('m-tc',ti,m.tf,{all:t('all_ten'),n:n=>t('cls_n',{n}),on:a=>{m.tf=a;deb('m',renderM);}});}
+// shows only the controls that apply to the chosen map mode, and the boundary layers whose files exist
+function syncMapCtl(){const m=S.m,ix=GEO.idx||{};
+  document.getElementById('m-base-wrap').hidden=m.mm!=='many';document.getElementById('m-grp-wrap').hidden=!(m.mm==='many'&&m.base==='l');
+  const av={uf:!!ix.ufs,bio:!!ix.biomas,mu:!!ix.muni,grid:(ix.grid||[]).length>0};
+  document.querySelectorAll('#m-lay input').forEach(i=>{const k=i.dataset.k;i.disabled=!av[k];i.checked=!!m.lay[k]&&av[k];i.closest('label').classList.toggle('na',!av[k]);i.closest('label').title=av[k]?'':t('m_lay_na');});}
+// ---- map layers: states, biomes, municipalities (only zoomed in) and the hexagon background grid
+const GEO={idx:null,ufs:null,biomas:null,grid:{}},MUN_CACHE={},UFB={};
+const fetchJ=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null;}catch(e){return null;}};
+const HexGridLayer=L.GridLayer.extend({
+  createTile(coords){const sz=this.getTileSize(),c=document.createElement('canvas');c.width=sz.x;c.height=sz.y;
+    const ctx=c.getContext('2d'),k=sz.x*Math.pow(2,coords.z)/(2*HALF),ox=coords.x*sz.x,oy=coords.y*sz.y,r=this.options.cm/Math.sqrt(3)*k;
+    if(r<2.2)return c;   // too small to read: no grid
+    ctx.fillStyle='rgba(60,60,60,.05)';ctx.strokeStyle='rgba(60,60,60,.28)';ctx.lineWidth=.6;
+    for(const v of this.options.list){const cx=(v.mx+HALF)*k-ox,cy=(HALF-v.my)*k-oy;if(cx+r<0||cy+r<0||cx-r>sz.x||cy-r>sz.y)continue;
+      ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i+30);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();ctx.stroke();}
+    return c;}});
+async function ensureGeo(){const m=S.m,ix=GEO.idx||{};
+  if(m.lay.uf&&ix.ufs&&!GEO.ufs)GEO.ufs=await fetchJ('data/geo/ufs.json');
+  if(m.lay.bio&&ix.biomas&&!GEO.biomas)GEO.biomas=await fetchJ('data/geo/biomas.json');
+  if(m.lay.grid&&(ix.grid||[]).length){const us=(m.ufs.length?m.ufs:ix.grid).filter(u=>ix.grid.includes(u));
+    await Promise.all(us.map(async u=>{if(GEO.grid[u])return;const d=await fetchJ(`data/geo/grid_${u}.json`);
+      GEO.grid[u]=d?{cm:d.cell_m,pts:d.cells.map(c=>{const p=L.CRS.EPSG3857.project(L.latLng(c[2],c[1]));return{mx:p.x,my:p.y};})}:{cm:0,pts:[]};}));}}
+const ufBounds=uf=>{if(!UFB[uf]&&GEO.ufs){const f=GEO.ufs.features.find(x=>x.properties.uf===uf);if(f)UFB[uf]=L.geoJSON(f).getBounds();}return UFB[uf];};
+async function muniGet(uf){if(!(uf in MUN_CACHE)){const d=await fetchJ(`data/outline_${uf}.json`);MUN_CACHE[uf]=d?d.muni:null;}return MUN_CACHE[uf];}
+// thin, quiet lines in a pane above the hexagons that lets the clicks through
+function drawGeo(map){const lay=S.m.lay,ix=GEO.idx||{},one=S.m.ufs.length===1?S.m.ufs[0]:null;
+  if(!map.getPane('lines')){map.createPane('lines');map.getPane('lines').style.zIndex=450;map.getPane('lines').style.pointerEvents='none';}
+  const add=(g,c,w,d)=>L.geoJSON(g,{pane:'lines',interactive:false,style:{color:c,weight:w,fill:false,opacity:.8,dashArray:d}}).addTo(map);
+  if(lay.bio&&GEO.biomas)add(GEO.biomas,'#6B7F3A',1.2,'6 4');
+  if(lay.uf){if(GEO.ufs)add(GEO.ufs,'#5E5852',1);else if(OUTLINE&&one)add(OUTLINE.state,'#5E5852',1.2);}
+  if(lay.mu&&ix.muni){const grp=L.layerGroup().addTo(map);let tk=0;
+    const upd=async()=>{const my=++tk;grp.clearLayers();if(map.getZoom()<8)return;const b=map.getBounds();
+      const ufs=GEO.ufs?GEO.ufs.features.map(f=>f.properties.uf).filter(u=>{const ub=ufBounds(u);return ub&&ub.intersects(b);}):(one?[one]:[]);
+      for(const u of ufs){const d=await muniGet(u);if(my!==tk)return;if(d)L.geoJSON(d,{pane:'lines',interactive:false,style:{color:'#8B857F',weight:.5,fill:false,opacity:.7}}).addTo(grp);}};
+    map.on('moveend',upd);upd();}}
 function fillMsM(skip){const m=S.m,all=D.meta.fishnet.ufs||[],c=casc(m.ufs,m.bios,all),has=!!(D.meta.fishnet&&D.meta.fishnet.bioma);
   if(skip!=='m-uf')msel('m-uf',c.us.map(u=>[u,UF_NAMES[u]||u]),m.ufs.filter(u=>c.us.includes(u)),{all:t('all_uf'),n:n=>t('uf_n',{n}),on:arr=>{m.ufs=arr;const c2=casc(arr,m.bios,all);m.bios=m.bios.filter(b=>c2.bs.some(x=>x[0]===b));fillMsM('m-uf');deb('m',renderM);}});
   if(skip!=='m-bio')msel('m-bio',c.bs,m.bios.filter(b=>c.bs.some(x=>x[0]===b)),{all:t('all_bio'),n:n=>t('bio_n',{n}),disabled:!has,title:has?'':t('m_bio_na'),on:arr=>{m.bios=arr;const c2=casc(m.ufs,arr,all);m.ufs=m.ufs.filter(u=>c2.us.includes(u));fillMsM('m-bio');deb('m',renderM);}});}
@@ -625,7 +669,7 @@ function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.crea
 function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='number'?String(v):`"${String(v).replace(/"/g,'""')}"`)).join(',')).join('\r\n');}
 function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
 function baseQ(){const q=S.q;return [q.terr,q.both?'cobertura-x-fundiario':q.dim==='l'?'cobertura':'fundiario',(q.y0&&+q.y0<+q.year?q.y0+'-':'')+q.year,periodSlug(q.period)];}
-function baseM(){const m=S.m;return [(m.ufs.length===0?'brasil':m.ufs.length<=3?m.ufs.join('+'):m.ufs.length+'-estados')+(m.bios.length?'-'+m.bios.join('+'):''),m.tsel?'fundiario'+(m.lsel==='lg'?'':'-x-cobertura'):(m.lsel==='lg'?'cobertura-grupos':'cobertura'),m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
+function baseM(){const m=S.m;return [(m.ufs.length===0?'brasil':m.ufs.length<=3?m.ufs.join('+'):m.ufs.length+'-estados')+(m.bios.length?'-'+m.bios.join('+'):''),(m.mm==='one'?'agregado':m.base==='t'?'por-fundiario':m.grp==='g'?'por-grupos-cobertura':'por-cobertura')+(m.lf.length?'-cob'+m.lf.join('+'):'')+(m.tf.length?'-fund'+m.tf.join('+'):''),m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
 async function savePNG(el,file){
   const c=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,logging:false,
     ignoreElements:e=>!!(e.classList&&(e.classList.contains('dl')||e.classList.contains('leaflet-control-container'))),
@@ -1036,30 +1080,20 @@ const FishnetLayer=L.GridLayer.extend({
     return c;}
 });
 let MAPS=[],TENURE_OVL=null,OUTLINE=null;
-// Cobertura (lsel) and Fundiário (tsel) drawers. One of them narrows the map to its classes; both at once is a
-// cover x tenure cross per cell, which the cell tables do not carry yet (null -> message in renderM).
-let MAP_MSG='';
-const crossReady=()=>!!(D.meta.fishnet&&D.meta.fishnet.cross);
-function mapPanels(){const m=S.m,L=m.lsel||'lg',T=m.tsel||'';MAP_MSG='';
-  const TN=D.meta.tenure,LN=D.meta.lulc,lcls=()=>classOrder('l'),tcls=()=>classOrder('t');
-  const lcs=L.includes(':')?+L.split(':')[1]:null,tcs=T.includes(':')?+T.split(':')[1]:null;
-  // both drawers narrowed: cover x tenure per cell (key cover*10+tenure)
-  if(T!==''&&L!=='lg'){
-    if(!crossReady()){MAP_MSG='m_cross_na';return null;}
-    if(lcs!=null&&tcs!=null)return [{dim:'x',name:LN[lcs]+' × '+TN[tcs],cls:[lcs*10+tcs],color:LULC_COLORS[lcs]}];
-    if(lcs!=null)return tcls().map(c=>({dim:'x',name:LN[lcs]+' × '+TN[c],cls:[lcs*10+c],color:TENURE_COLORS[c]}));
-    if(tcs!=null)return lcls().map(c=>({dim:'x',name:LN[c]+' × '+TN[tcs],cls:[c*10+tcs],color:LULC_COLORS[c]}));
-    MAP_MSG='m_cross_pick';return null;}
-  const sel=T!==''?T:L,d=T!==''?'t':'l';
-  if(sel.includes(':')){const c=+sel.split(':')[1];return [{dim:d,name:classNames(d)[c],cls:[c],color:classColor(d,c)}];}
-  if(d==='t')return tcls().map(c=>({dim:'t',name:TN[c],cls:[c],color:TENURE_COLORS[c]}));
-  if(sel==='lg')return Object.entries(D.meta.lulc_groups).map(([g,cs])=>({dim:'l',name:g,cls:cs,color:GROUP_COLORS[g]}));
-  return lcls().map(c=>({dim:'l',name:LN[c],cls:[c],color:LULC_COLORS[c]}));}
+// Mapas: 'one' = a single map with every class together; 'many' = one map per class of the base dimension (cover or tenure).
+// The Cobertura and Fundiário drawers are multi-selects: on the base dimension they choose which classes get a map,
+// on the other one (or in 'one') they filter the events. Counts always come from the cover x tenure key of each cell.
+const AGG_COLOR='#B42318';
+function mapPanels(){const m=S.m,TN=D.meta.tenure,LN=D.meta.lulc,N=x=>x.map(Number),
+  lf=m.lf.length?new Set(N(m.lf)):null,tf=m.tf.length?new Set(N(m.tf)):null,lcls=classOrder('l'),tcls=classOrder('t');
+  const lab=(set,all,nm)=>set?(set.size<=2?[...set].map(c=>nm[c]).join(', '):t('cls_n',{n:set.size})):t(all);
+  if(m.mm==='one')return [{name:(!lf&&!tf)?t('m_all_cls'):lab(lf,'all_cov',LN)+' × '+lab(tf,'all_ten',TN),l:lf,t:tf,color:AGG_COLOR}];
+  if(m.base==='t')return tcls.filter(c=>!tf||tf.has(c)).map(c=>({name:TN[c],l:lf,t:new Set([c]),color:TENURE_COLORS[c]}));
+  if(m.grp==='g')return Object.entries(D.meta.lulc_groups).map(([g,cs])=>[g,cs.filter(c=>!lf||lf.has(c))]).filter(([g,cs])=>cs.length).map(([g,cs])=>({name:g,l:new Set(cs),t:tf,color:GROUP_COLORS[g]}));
+  return lcls.filter(c=>!lf||lf.has(c)).map(c=>({name:LN[c],l:new Set([c]),t:tf,color:LULC_COLORS[c]}));}
 const MKEY=[...Array(13).keys()].map(m=>String(m).padStart(2,'0'));
-function cellCount(per,y,months,dim,cls){let s=0;const leg=FN&&FN.legacy;for(const mo of months){const r=per[y+'_'+MKEY[mo]];if(!r)continue;
-  if(leg){const o=r[dim];for(const c of cls)s+=o[c]||0;}
-  else if(dim==='x'){for(const c of cls)s+=r[c]||0;}
-  else{const L=dim==='l';for(const k in r){const c=L?(k/10|0):k%10;if(cls.includes(c))s+=r[k];}}}return s;}
+function cellCount(per,y,months,pn){let s=0;const L=pn.l,T=pn.t;for(const mo of months){const r=per[y+'_'+MKEY[mo]];if(!r)continue;
+  for(const k in r){if((L&&!L.has(k/10|0))||(T&&!T.has(k%10)))continue;s+=r[k];}}return s;}
 function seqColor(n){let k=-1;for(let i=0;i<SEQ_BINS.length;i++)if(n>=SEQ_BINS[i])k=i;return k<0?null:SEQ[k];}
 function divColor(d){if(Math.abs(d)<0.5)return DIV_ZERO;const a=Math.abs(d);let k=0;for(let i=0;i<DIV_BINS.length;i++)if(a>=DIV_BINS[i])k=i;return d>0?DIV_POS[k]:DIV_NEG[DIV_NEG.length-1-k];}
 const FN_CACHE={},CUT_CACHE={};
@@ -1155,10 +1189,12 @@ async function ensureFN(){
   const one=m.ufs.length===1?m.ufs[0]:null;OUTLINE=null;
   if(one){if(!(one in OL_CACHE)){try{const r=await fetch(`data/outline_${one}.json`);OL_CACHE[one]=r.ok?await r.json():null;}catch(e){OL_CACHE[one]=null;}}OUTLINE=OL_CACHE[one];}
   document.getElementById('m-ten-wrap').hidden=!(one&&(D.meta.tenure_overlays||{})[one]);
+  await ensureGeo();
   return run===FN_RUN;}
 async function renderM(){const ok=await ensureFN();if(!ok||tab!=='m')return;drawM();}
 function drawM(){
-  const m=S.m,y=+m.year,monthsAll=periodMonths(m.period).filter(mo=>hasMonth(+m.year,mo)),ys=yearsAll(),mode=m.mode;
+  const m=S.m;document.getElementById('m-mnote').textContent=t(m.mm==='one'?'m_mn_one':m.base==='t'?'m_mn_t':m.grp==='g'?'m_mn_g':'m_mn_l');
+  const y=+m.year,monthsAll=periodMonths(m.period).filter(mo=>hasMonth(+m.year,mo)),ys=yearsAll(),mode=m.mode;
   let months=monthsAll;
   // previous year: month by month, only months whose previous-year count is reliable; mean: only years complete and reliable in all months
   const prevMonths=monthsAll.filter(mo=>hasMonth(y-1,mo)&&relMonth(y-1,mo));
@@ -1178,7 +1214,7 @@ function drawM(){
   document.getElementById('m-note').textContent=noteBase+(dropped.length?' '+t('m_dropped',{m:monthList(dropped),y:y-1}):'')+(inflNow.length?' '+t('m_infl',{m:monthList(inflNow),y}):'');
   // maps
   const box=document.getElementById('maps');const panels=mapPanels();const ALLROWS=[];
-  if(!panels){MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML=`<div class="card note">${t(MAP_MSG||'m_cross_na')}</div>`;return;}const refH=mode==='n'?[]:[t('h_ref'),t('h_diff')];
+  if(!panels){MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';return;}const refH=mode==='n'?[]:[t('h_ref'),t('h_diff')];
   const keep=MAPS[0]?{c:MAPS[0].getCenter(),z:MAPS[0].getZoom()}:null;
   MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';
   const cells=FN.cells,cm=FN.cell_m,P=L.CRS.EPSG3857;
@@ -1200,19 +1236,19 @@ function drawM(){
     const bcSel=m.bios.length?new Set(m.bios):null;
     for(const row of cells){if(bcSel&&!bcSel.has(row.bio))continue;const per=row.at(-1);let ix=row[0],iy=row[1],mx=0,my=0;
       if(HEX){const pt=L.CRS.EPSG3857.project(L.latLng(row[2],row[1]));mx=pt.x;my=pt.y;ix=String(row[0]);iy='';}
-      const n=cellCount(per,y,months,pn.dim,pn.cls);total+=n;
+      const n=cellCount(per,y,months,pn);total+=n;
       let col,info,ref=null;
       if(mode==='n'){if(!n)continue;col=seqColor(n);info=`${t('now')}: <b>${n}</b>`;}
-      else{if(noRef)continue;ref=mode==='p'?cellCount(per,y-1,months,pn.dim,pn.cls):hist.reduce((a,v)=>a+cellCount(per,v,months,pn.dim,pn.cls),0)/hist.length;
+      else{if(noRef)continue;ref=mode==='p'?cellCount(per,y-1,months,pn):hist.reduce((a,v)=>a+cellCount(per,v,months,pn),0)/hist.length;
         if(!n&&!ref)continue;const d=n-ref;col=divColor(d);
         info=`${t('now')}: <b>${n}</b><br>${mode==='p'?t('prev'):t('mean')}: ${mode==='p'?ref:ref.toFixed(1)}<br>${t('diff')}: <b>${d>0?'+':''}${mode==='p'?d:d.toFixed(1)}</b>`;}
       vals.set(HEX?ix:ix+','+iy,{ix,iy,col,info,hex:HEX,mx,my,n,ref});
     }
     const list=[...vals.values()];
-    new FishnetLayer({list,cm}).addTo(map);
-    if(OUTLINE){map.createPane('lines');map.getPane('lines').style.zIndex=450;map.getPane('lines').style.pointerEvents='none';
-      L.geoJSON(OUTLINE.muni,{pane:'lines',interactive:false,style:{color:'#B9B4AE',weight:.5,fill:false}}).addTo(map);
-      L.geoJSON(OUTLINE.state,{pane:'lines',interactive:false,style:{color:'#5E5852',weight:1.2,fill:false}}).addTo(map);}
+    if(S.m.lay.grid){const us=(m.ufs.length?m.ufs:Object.keys(GEO.grid)).filter(u=>GEO.grid[u]),gl=[].concat(...us.map(u=>GEO.grid[u].pts));
+      if(gl.length)new HexGridLayer({list:gl,cm:GEO.grid[us[0]].cm||cm,zIndex:2}).addTo(map);}
+    new FishnetLayer({list,cm,zIndex:3}).addTo(map);
+    drawGeo(map);
     const GX=new Map();for(const v of list){const k=Math.floor(v.mx/cm)+','+Math.floor(v.my/cm);(GX.get(k)||GX.set(k,[]).get(k)).push(v);}
     const nearest=pt=>{let b=null,bd=1e18;const gx=Math.floor(pt.x/cm),gy=Math.floor(pt.y/cm);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const v of GX.get((gx+i)+','+(gy+j))||[]){const d=(v.mx-pt.x)**2+(v.my-pt.y)**2;if(d<bd){bd=d;b=v;}}return bd<(cm*0.6)**2?b:null;};
     map.on('mousemove',e=>{const pt=L.CRS.EPSG3857.project(e.latlng);const v=HEX?nearest(pt):vals.get(Math.floor(pt.x/cm)+','+Math.floor(pt.y/cm));
@@ -1475,24 +1511,20 @@ function fillFilters(){
   fillMsM();
   single('m-yr',ys,+S.m.year,v=>String(v),v=>{S.m.year=String(v);renderM();});
   {const[pa,pb]=periodAB(S.m.period),MF=MONTHS[LANG];dual('m-mo',1,12,pa,pb,(a,b)=>a===b?MONTHS_FULL[LANG][a-1]:MF[a-1]+' – '+MF[b-1],(a,b)=>{S.m.period=a+'-'+b;renderM();});}
-  {const o=(v,l)=>`<option value="${v}">${l}</option>`,N=classNames,m=S.m;
-   const ls=document.getElementById('m-lc'),ts=document.getElementById('m-tc');
-   ls.innerHTML=o('lg',t('cls_grp'))+o('l',t('cls_all_l'))+classOrder('l').map(c=>o('l:'+c,N('l')[c])).join('');ls.value=m.lsel;
-   ts.innerHTML=o('',t('all_ten'))+o('t',t('cls_all_t'))+classOrder('t').map(c=>o('t:'+c,N('t')[c])).join('');ts.value=m.tsel;
-}
+  fillMsMC();syncMapCtl();
   document.getElementById('m-ten').value=S.m.ten;
   fillH();
 }
 async function boot(){
-  await loadCuts();await loadCut(CUT);await loadH();
+  await loadCuts();await loadCut(CUT);await loadH();GEO.idx=await fetchJ('data/geo/index.json');
   {const fu=D.meta.fishnet.ufs||[];S.m.ufs=[fu.includes('PA')?'PA':fu[0]].filter(Boolean);}
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();
   seg('m-mode','mode',S.m,renderM);
+  seg('m-mm','mm',S.m,()=>{syncMapCtl();renderM();});seg('m-base','base',S.m,()=>{syncMapCtl();renderM();});seg('m-grp','grp',S.m,renderM);
+  document.querySelectorAll('#m-lay input').forEach(i=>i.onchange=()=>{S.m.lay[i.dataset.k]=i.checked;renderM();});
   document.getElementById('q-lc').onchange=e=>{S.q.lc=e.target.value===''?null:+e.target.value;renderQ();};
   document.getElementById('q-tc').onchange=e=>{S.q.tc=e.target.value===''?null:+e.target.value;renderQ();};
-  document.getElementById('m-lc').onchange=e=>{S.m.lsel=e.target.value;renderM();};
-  document.getElementById('m-tc').onchange=e=>{S.m.tsel=e.target.value;renderM();};
   document.getElementById('h-bi').onchange=e=>{S.h.bi=e.target.value===''?null:+e.target.value;renderH();};
   document.getElementById('h-lc').onchange=e=>{S.h.lc=e.target.value===''?null:+e.target.value;renderH();};
   document.getElementById('h-tc').onchange=e=>{S.h.tc=e.target.value===''?null:+e.target.value;renderH();};
