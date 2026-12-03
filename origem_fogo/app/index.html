@@ -754,7 +754,7 @@ function mkChart(k,cv,cfg){CH[k]?.destroy();return CH[k]=new Chart(cv,cfg);}
 // class card with a switch: ranking | bars | donut | stacked by month | stacked by year.  o={dim,byC,sel,unit,stack(kind)}
 function classView(id,o){
   const box=document.getElementById(id+'-type'),body=document.getElementById(id+'-body'),names=classNames(o.dim),cur=HCT[id];
-  box.innerHTML=segHTML([['rank',t('ct_rank')],['pm',t('ct_pm')],['py',t('ct_py')]],cur);
+  box.innerHTML=segHTML([['rank',t('ct_rank')],['donut',t('ct_donut')],['pm',t('ct_pm')],['py',t('ct_py')]],cur);
   bindSeg(box,v=>{HCT[id]=v;classView(id,o);});
   const items=HD.cls[o.dim].map(c=>({c,l:names[c],col:classColor(o.dim,c),v:o.byC[c]||0,dim:o.sel!=null&&c!==o.sel})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v),n=items.reduce((a,r)=>a+r.v,0);
   CH[id]?.destroy();CH[id]=null;body.style.height='';
