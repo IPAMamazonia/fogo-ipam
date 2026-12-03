@@ -86,7 +86,7 @@ tr:hover td{background:#FDF1EF}
 .seg button[disabled]{opacity:.4;cursor:not-allowed}
 .desc{border:2px solid var(--red);border-radius:12px;background:#fff;padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.55}.desc b{display:block;color:var(--red);font-size:14px;margin-bottom:4px}
 .card h2{color:var(--red-d)}
-.xrank thead td{background:var(--red);color:#fff!important}
+.xrank thead td{border-bottom:2px solid var(--line)}
 .unitbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 12px}
 .u,.card h2[data-unit]::after{display:inline-block;font:700 10.5px Montserrat,sans-serif;letter-spacing:.3px;border-radius:999px;padding:2px 8px;vertical-align:2px}
 .card h2[data-unit]::after{content:attr(data-unit);margin-left:8px;background:#EEF1F4;color:#3B4654}
@@ -132,13 +132,13 @@ tr:hover td{background:#FDF1EF}
 select.clssel{min-width:210px;max-width:280px}
 .cbox{position:relative;height:300px}
 .rngbox{display:flex;flex-direction:column;gap:2px;min-width:200px}.rngbox .rl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.rngbox .rl b{color:var(--ink);text-transform:none;letter-spacing:0;margin-left:4px}
-.dual{position:relative;height:24px;width:100%;min-width:200px}
+.dual{position:relative;height:24px;width:100%;min-width:200px;touch-action:none;cursor:pointer}
 .dual .trk{position:absolute;left:0;right:0;top:10px;height:4px;background:var(--line);border-radius:2px}
 .dual .fill{position:absolute;top:10px;height:4px;background:var(--red);border-radius:2px}
 .dual input{position:absolute;left:0;top:0;width:100%;height:24px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
 .dual input::-webkit-slider-runnable-track{background:transparent;height:24px}.dual input::-moz-range-track{background:transparent}
-.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;margin-top:4px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
-.dual input::-moz-range-thumb{pointer-events:auto;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:none;width:16px;height:16px;margin-top:4px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:none;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px;font-size:11px;color:var(--muted)}
 .chip{border:1px solid var(--line);background:#fff;border-radius:12px;padding:2px 8px;font:600 11px Montserrat,sans-serif;color:var(--muted);cursor:pointer}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}.chip.auto{margin-left:6px}
@@ -209,14 +209,13 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
   </div>
   <div class="desc"><b data-t="desc_t">Descrição do produto</b><span data-t="desc">x</span><br><span data-t="desc2">x</span></div>
   <div class="kpis" id="q-kpis"></div>
-  <div class="card" id="q-mix-card"><h2 id="q-mix-t"></h2><div class="sub" id="q-mix-s"></div><div id="q-mix"></div></div>
+  <div class="card" id="q-n-card"><h2 id="q-n-t"></h2><div class="sub" id="q-n-s"></div><div class="ctype" id="q-n-type"></div><div class="chips" id="q-chips"></div><div class="chart"><canvas id="q-n"></canvas></div></div>
+  <div class="card" id="q-mix-card"><h2 id="q-mix-t"></h2><div class="sub" id="q-mix-s"></div><div class="ctype" id="q-mix-type"></div><div id="q-mix"></div></div>
   <div class="grid2" id="q-g2">
     <div class="card" id="q-c0-card"><h2 id="q-c0-t"></h2><div class="sub" id="q-c0-s"></div><div class="ctype" data-for="q"></div><div id="q-c0"></div></div>
     <div class="card" id="q-c0b-card"><h2 id="qb-c0-t"></h2><div class="sub" id="qb-c0-s"></div><div class="ctype" data-for="qb"></div><div id="qb-c0"></div></div>
   </div>
   <div class="card" id="q-c3-card"><h2 id="q-c3-t"></h2><div class="sub" id="q-c3-s"></div><div class="hbars" id="q-c3"></div></div>
-  <div class="card" id="q-y-card"><h2 id="q-y-t"></h2><div class="sub" id="q-y-s"></div><div class="chart"><canvas id="q-y"></canvas></div></div>
-  <div class="card" id="q-c4-card"><h2 id="q-c4-t"></h2><div class="sub" id="q-c4-s"></div><div class="chart"><canvas id="q-c4"></canvas></div></div>
   <div class="card" id="x-card"><h2 id="x-t"></h2><div class="sub" id="x-s"></div><div id="x-sankey"></div>
     <div class="ctitle" id="x-d1t"></div><div style="height:230px"><canvas id="x-d1"></canvas></div>
     <table class="tlist xrank" id="x-tb"></table></div>
@@ -265,7 +264,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 const LULC_COLORS={0:'#D5D5E5',1:'#1F8D49',2:'#7DC975',3:'#D6BC74',4:'#519799',5:'#EDDE8E',6:'#E974ED',7:'#7A5900',8:'#FFEFC3',9:'#FFFFB2',10:'#D4271E'};
 // land tenure in pastel tones tied to the category: assentamento peach, TI terracotta-rose, UC green,
 // FPND (public forest) teal-green, other public land blue, rural properties wheat, other grey
-const TENURE_COLORS={1:'#F5BE8A',2:'#E3A39A',3:'#93D19A',4:'#86C4B5',5:'#A6C3E6',6:'#EBD68F',7:'#CFCFCF'};
+const TENURE_COLORS={1:'#D9822B',2:'#A8553E',3:'#4C8C4A',4:'#4F8A8B',5:'#6F8FAF',6:'#C9A94E',7:'#A8A8A0'};
 // one font for every chart
 Chart.defaults.font.family='Montserrat, system-ui, sans-serif';Chart.defaults.font.size=11;Chart.defaults.color='#4A4A4A';
 const pctLbl={id:'pctLbl',afterDatasetsDraw(ch){if(!ch.options.plugins.pctLbl?.on)return;const{ctx}=ch;
@@ -404,7 +403,7 @@ const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
 // ---------------------------------------------------------------- state
 let D=null,FN=null;
-const S={q:{dim:'l',cls:null,lc:null,tc:null,both:false,terr:'BR',year:null,y0:null,period:'1-12'},m:{uf:null,dim:'l',grp:'g',cls:null,year:null,period:'10-11',mode:'n',ten:'0'},
+const S={q:{dim:'l',cls:null,lc:null,tc:null,both:false,gran:'m',cy:null,terr:'BR',year:null,y0:null,period:'1-12'},m:{uf:null,dim:'l',grp:'g',cls:null,year:null,period:'10-11',mode:'n',ten:'0'},
   h:{terr:'BR',mu:null,lc:null,tc:null,y0:null,y1:null,m0:1,m1:12,gran:'m',cy:null}};
 let tab={'#mapas':'m','#metodo':'a','#origens':'q','#focos':'h'}[location.hash]||'h';
 // class filter: one select for land cover and land tenure; value 'l' | 'l:5' | 't' | 't:3' (maps also 'lg' = grouped cover)
@@ -588,7 +587,7 @@ async function renderQ(){
    ${q.both?kBoth:kTop}${kPrev}${kMean}`;
   // natural x anthropic (cover of all origins; hidden when a class is selected)
   document.getElementById('q-mix-card').hidden=q.cls!=null;
-  if(q.cls==null){document.getElementById('q-mix-t').textContent=t('mix_t',{p:pl,y:yl});document.getElementById('q-mix-s').textContent=t('mix_s',{w:ul});document.getElementById('q-mix').innerHTML=mixHTML(sumR(q.terr,y0,y,months,'l'));}
+  if(q.cls==null){document.getElementById('q-mix-t').textContent=t('mix_t',{p:pl,y:yl});document.getElementById('q-mix-s').textContent=t('mix_s',{w:ul});mixView(document.getElementById('q-mix-type'),document.getElementById('q-mix'),'qm',sumR(q.terr,y0,y,months,'l'),ul,null,renderQ);}
   // by class: ranking / bars / donut
   document.getElementById('q-c0-t').textContent=t('c0',{p:pl,y:yl});document.getElementById('q-c0-s').textContent=t('c0s');
   const byCls=cls.map(c=>[c,all[c]||0]).sort((a,b)=>b[1]-a[1]);
@@ -602,9 +601,24 @@ async function renderQ(){
   document.getElementById('q-c3').innerHTML=top10.map(([code,v])=>`<div class="nm">${D.muni_names[code][0]}${q.terr==='BR'?' ('+D.muni_names[code][1]+')':''}</div><div class="tr"><b style="width:${v/mx3*100}%;background:var(--red)"></b></div><div class="vl"><strong>${fmt(v)}</strong></div>`).join('');
   // by year with the mean of earlier years
   const yy=ys.filter(v=>months.length&&hasPeriod(v,months)),yv=yy.map(v=>tot(sumQ(q.terr,v,months)));
-  document.getElementById('q-y-t').textContent=t('y_t',{p:pl})+(q.cls!=null?' · '+names[q.cls]:'');document.getElementById('q-y-s').textContent=t('y_s',{y:yl});
-  if(QY)QY.destroy();QY=yearBars(document.getElementById('q-y'),yy,yv,[y0,y],mean,ul);document.getElementById('q-y-card').hidden=yy.length<2;
-  EXP['q-y']=()=>({file:fname(...baseQ(),'por-ano'),rows:[[t('h_year'),cntU(uu)]].concat(yy.map((v,i)=>[v,yv[i]]))});
+  // months / years chart: same pattern as Focos de calor (years as chips, dashed mean line, by month or by year)
+  {const gran=q.gran||'m',gb=document.getElementById('q-n-type'),chips=document.getElementById('q-chips'),M=MONTHS[LANG],cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+   const val=(v,m)=>hasMonth(v,m)?tot(sumQ(q.terr,v,[m])):null;
+   gb.innerHTML=segHTML([['m',t('v_m')],['y',t('v_y')]],gran);bindSeg(gb,v=>{q.gran=v;renderQ();});
+   const cy=(q.cy||(y0===y?[y,y-1].filter(v=>ys.includes(v)):ys.filter(v=>v>=y0&&v<=y).slice(-3))).slice().sort((a,b)=>b-a);
+   chips.hidden=gran!=='m';
+   chips.innerHTML=`<span>${t('chips_t')}</span>`+ys.slice().reverse().map(v=>`<button type="button" class="chip${cy.includes(v)?' on':''}" data-y="${v}">${v}</button>`).join('')+`<button type="button" class="chip auto${q.cy?'':' on'}" data-y="auto">${t('chips_auto')}</button>`;
+   chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.y==='auto')q.cy=null;else{const v=+b.dataset.y,c=cy.includes(v)?cy.filter(x=>x!==v):cy.concat(v);q.cy=c.length?c:null;}renderQ();});
+   if(gran==='m'){const top=Math.max(...cy,y),ref=ys.filter(v=>v<top);
+     const mv=[...Array(12).keys()].map(i=>{const vs=ref.filter(v=>hasMonth(v,i+1));return vs.length?vs.reduce((a,v)=>a+val(v,i+1),0)/vs.length:null;}),ml=ref.length?t('hm_mean',{a:ref[0],b:ref.at(-1)}):'';
+     document.getElementById('q-n-t').textContent=cap(uu)+' '+t('v_m').toLowerCase();document.getElementById('q-n-s').textContent=t('hn_m_s',{y:top})+(q.cls!=null?' · '+names[q.cls]:'');
+     mkChart('qn',document.getElementById('q-n'),{data:{labels:M,datasets:[{type:'line',label:ml,data:mv,borderColor:'#1F1F1F',borderDash:[5,4],borderWidth:1.5,pointRadius:2,pointBackgroundColor:'#1F1F1F',tension:.25,order:0}].concat(cy.map((v,i)=>({type:'bar',label:String(v),data:[...Array(12).keys()].map(k=>val(v,k+1)),backgroundColor:H_PAL[i%H_PAL.length],maxBarThickness:26,order:i+1})))},
+       options:{maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top'},tooltip:{filter:i=>i.raw!=null,callbacks:{label:i=>` ${i.dataset.label}: ${fmt(i.raw)} ${ul}`}}},
+         scales:{x:{grid:{display:false},title:AX(t('ax_month'))},y:{beginAtZero:true,grid:{color:'#F0F0F0'},border:{display:false},title:AX(t('ax_n',{u:ul})),ticks:{callback:v=>fmt(v)}}}}});
+     EXP['q-n']=()=>({file:fname(...baseQ(),'mensal-anos'),rows:[[t('h_month')].concat(cy.map(v=>cntU(String(v))),[ml])].concat(M.map((m,i)=>[m].concat(cy.map(v=>val(v,i+1)),[mv[i]==null?null:+mv[i].toFixed(1)])))});}
+   else{CH.qn?.destroy();document.getElementById('q-n-t').textContent=cap(uu)+' '+t('v_y').toLowerCase();document.getElementById('q-n-s').textContent=t('hn_y_s',{p:pl,y0})+(q.cls!=null?' · '+names[q.cls]:'');
+     CH.qn=yearBars(document.getElementById('q-n'),yy,yv,[y0,y],mean,ul);
+     EXP['q-n']=()=>({file:fname(...baseQ(),'por-ano'),rows:[[t('h_year'),cntU(uu)]].concat(yy.map((v,i)=>[v,yv[i]]))});}}
   // chart 1: months of the year
   const M=MONTHS[LANG];const mAvail=[...Array(12).keys()].map(i=>i+1).filter(m=>ys.some(v=>v>=y0&&v<=y&&hasMonth(v,m)));
   document.getElementById('q-c1-t').textContent=t('c1',{y:yl});document.getElementById('q-c1-s').textContent=t('c1s');
@@ -622,13 +636,6 @@ async function renderQ(){
   C2=chart('q-c2',C2,ys2.map(String),ds2,t('ax_year'),t('ax_n',{u:ul}));
   document.getElementById('q-c2-card').hidden=ys2.length<2;
   document.getElementById('q-series').hidden=mAvail.length<2&&ys2.length<2;
-  // months of every year side by side (reference: IPAM hotspots panel)
-  const YC={2019:'#FF8F00',2020:'#FFB300',2021:'#FFD54F',2022:'#FF7043',2023:'#E53935',2024:'#8E0B10',2025:'#F06292',2026:'#5E5BB8'};
-  const my=ys.map(v=>({v,d:[...Array(12).keys()].map(i=>hasMonth(v,i+1)?tot(sumQ(q.terr,v,[i+1])):null)}));
-  document.getElementById('q-c4-t').textContent=t('c4',{u:uu})+(q.cls!=null?' · '+names[q.cls]:'');document.getElementById('q-c4-s').textContent=t('c4s');
-  if(C4)C4.destroy();C4=new Chart(document.getElementById('q-c4'),{type:'bar',data:{labels:M,datasets:my.map(o=>({label:String(o.v),data:o.d,backgroundColor:YC[o.v]||'#999'}))},
-    options:{maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top'},tooltip:{filter:i=>i.raw!=null,callbacks:{label:i=>` ${i.dataset.label}: ${fmt(i.raw)} ${t('fires')}`}}},scales:{x:{grid:{display:false},title:AX(t('ax_month'))},y:{beginAtZero:true,border:{display:false},title:AX(t('ax_n',{u:ul})),ticks:{callback:v=>fmt(v)}}}}});
-  EXP['q-c4']=()=>({file:fname(q.terr,dim==='l'?'cobertura':'fundiario','meses-por-ano'),rows:[[t('h_month')].concat(my.map(o=>cntU(o.v)))].concat(M.map((n,i)=>[n].concat(my.map(o=>o.d[i]))))});
   renderX(q.terr,y0,y,months,pl,yl);
   // table
   let rows=[];
@@ -658,9 +665,8 @@ async function renderQ(){
   EXP['q-c1']=()=>({file:fname(...baseQ(),'mensal'),rows:[[t('h_year'),t('h_month')].concat(clsF.map(c=>names[c]),[cntU(t('total'))])].concat(mAvail.map((m,i)=>[y,M[m-1]].concat(ds1.map(d=>d.data[i]),[ds1.reduce((a,d)=>a+d.data[i],0)])))});
   EXP['q-c2']=()=>({file:fname(...baseQ(),'anual'),rows:[[t('h_year')].concat(clsF.map(c=>names[c]),[cntU(t('total'))])].concat(ys2.map((v,i)=>[v].concat(ds2.map(d=>d.data[i]),[ds2.reduce((a,d)=>a+d.data[i],0)])))});
   EXP['q-mix']=()=>({file:fname(...baseQ(),'natural-antropico'),rows:[[t('h_cls'),cntU(uu)]].concat(Object.entries(sumR(q.terr,y0,y,months,'l')).map(([c,v])=>[D.meta.lulc[c],v]))});
-  for(const id of ['q-c0','q-c3','q-c1','q-c2','q-c4','q-y','q-mix']){const card=document.getElementById(id).closest('.card');addDL(card,id,card);}
+  for(const id of ['q-n','q-c0','q-c3','q-c1','q-c2','q-mix']){const card=document.getElementById(id).closest('.card');addDL(card,id,card);}
 }
-let QY=null;
 function chart(id,old,labels,datasets,xt,yt){
   if(old)old.destroy();
   return new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets},
@@ -697,7 +703,7 @@ const UF_CODE={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',2
 // data/focos/uf.json rows [uf,y,m,lulc,tenure,n]: cover and tenure at the same point, so every filter combination is exact.
 // data/focos/y_YYYY.json {mu:[[muni,m,lulc,tenure,n]]} is loaded only for the municipality ranking.
 const HD={rows:null,meta:null,by:{},y:{},m:{},mb:{},cls:{l:[],t:[]}};let H_RUN=0;
-const HCT={g:'donut',hl:'rank',ht:'rank'},CH={};
+const HCT={g:'ring',qm:'ring',hl:'rank',ht:'rank'},CH={};
 const yearsH=()=>[...new Set(HD.meta.months.map(s=>+s.slice(0,4)))].sort((a,b)=>a-b);
 const hasMonthH=(y,m)=>HD.meta.months.includes(`${y}_${String(m).padStart(2,'0')}`);
 async function loadH(){
@@ -734,11 +740,21 @@ function stackCfg(labels,sets,xt,unit){
     options:{maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10}},
       tooltip:{filter:i=>i.raw>0,itemSort:(a,b)=>b.raw-a.raw,callbacks:{footer:it=>t('total')+': '+fmt(it.reduce((a,i)=>a+i.raw,0)),label:i=>` ${i.dataset.label}: ${fmt(i.raw)} ${unit}`}}},
       scales:{x:{stacked:true,grid:{display:false},title:AX(xt),ticks:{autoSkip:true,maxRotation:60}},y:{stacked:true,beginAtZero:true,grid:{color:'#F0F0F0'},border:{display:false},title:AX(t('ax_n',{u:unit})),ticks:{callback:v=>fmt(v)}}}}};}
+// natural / anthropic / other card: double ring (default) | donut | 100% bars (group bar + class bar)
+function mixView(typeEl,body,key,by,unit,sel,redraw){
+  const LN=classNames('l'),gs=k=>GRP[k].reduce((a,c)=>a+(by[c]||0),0),selG=sel==null?null:GRP_OF(sel),gname={nat:t('d_nat'),ant:t('d_ant'),oth:t('d_oth')};
+  const groups=[['nat','n'],['ant','a'],['oth','o']].map(([k,g])=>({l:gname[k],c:GRP_COL[k],v:gs(k),dim:selG!=null&&selG!==g})).filter(r=>r.v>0),gn=groups.reduce((a,r)=>a+r.v,0);
+  typeEl.innerHTML=segHTML([['ring',t('ct_ring')],['donut',t('ct_donut')],['bar',t('ct_bar')]],HCT[key]);bindSeg(typeEl,v=>{HCT[key]=v;redraw();});
+  const cur=HCT[key];CH[key]?.destroy();CH[key]=null;
+  if(cur==='bar'){body.className='';body.style.height='';body.innerHTML=mixHTML(by);return;}
+  body.className='cbox';body.innerHTML='<canvas></canvas>';body.style.height=cur==='ring'?'360px':'';const cv=body.querySelector('canvas');
+  if(cur==='donut')CH[key]=new Chart(cv,donutCfg(groups.map(r=>r.l),groups.map(r=>r.v),groups.map(r=>r.dim?r.c+'59':r.c),unit,gn));
+  else CH[key]=new Chart(cv,ringCfg(groups,GORD.filter(c=>by[c]>0).map(c=>({l:LN[c],c:LULC_COLORS[c],v:by[c],dim:sel!=null&&c!==sel})),unit));}
 function mkChart(k,cv,cfg){CH[k]?.destroy();return CH[k]=new Chart(cv,cfg);}
 // class card with a switch: ranking | bars | donut | stacked by month | stacked by year.  o={dim,byC,sel,unit,stack(kind)}
 function classView(id,o){
   const box=document.getElementById(id+'-type'),body=document.getElementById(id+'-body'),names=classNames(o.dim),cur=HCT[id];
-  box.innerHTML=segHTML([['rank',t('ct_rank')],['bar',t('ct_bar')],['donut',t('ct_donut')],['pm',t('ct_pm')],['py',t('ct_py')]],cur);
+  box.innerHTML=segHTML([['rank',t('ct_rank')],['pm',t('ct_pm')],['py',t('ct_py')]],cur);
   bindSeg(box,v=>{HCT[id]=v;classView(id,o);});
   const items=HD.cls[o.dim].map(c=>({c,l:names[c],col:classColor(o.dim,c),v:o.byC[c]||0,dim:o.sel!=null&&c!==o.sel})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v),n=items.reduce((a,r)=>a+r.v,0);
   CH[id]?.destroy();CH[id]=null;body.style.height='';
@@ -804,13 +820,8 @@ async function renderH(){
   const byLc=hq({...F,lc:null,...R0},R=>R[3]),gsum=k=>GRP[k].reduce((a,c)=>a+(byLc[c]||0),0),selG=h.lc==null?null:GRP_OF(h.lc);
   const GI=[['nat','n'],['ant','a'],['oth','o']],gname={nat:t('d_nat'),ant:t('d_ant'),oth:t('d_oth')};
   const groups=GI.map(([k,g])=>({l:gname[k],c:GRP_COL[k],v:gsum(k),dim:selG!=null&&selG!==g})).filter(r=>r.v>0),gn=groups.reduce((a,r)=>a+r.v,0);
-  const gtype=$('h-g-type');gtype.innerHTML=segHTML([['donut',t('ct_donut')],['bar',t('ct_bar')],['ring',t('ct_ring')]],HCT.g);bindSeg(gtype,v=>{HCT.g=v;renderH();});
   $('h-g-t').textContent=t('hg_t');$('h-g-s').textContent=t('hg_s',{p:pl,y:yl})+(h.tc!=null?' · '+TN[h.tc]:'');
-  const gb=$('h-g');gb.className='cbox';gb.innerHTML='<canvas></canvas>';gb.style.height=HCT.g==='ring'?'360px':'';
-  const gcols=groups.map(r=>r.dim?r.c+'59':r.c);
-  if(HCT.g==='donut')mkChart('g',gb.querySelector('canvas'),donutCfg(groups.map(r=>r.l),groups.map(r=>r.v),gcols,u,gn));
-  else if(HCT.g==='bar')mkChart('g',gb.querySelector('canvas'),barCfg(groups.map(r=>r.l),groups.map(r=>r.v),gcols,t('ax_grp'),u,gn));
-  else mkChart('g',gb.querySelector('canvas'),ringCfg(groups,GORD.filter(c=>byLc[c]>0).map(c=>({l:LN[c],c:LULC_COLORS[c],v:byLc[c],dim:h.lc!=null&&c!==h.lc})),u));
+  mixView($('h-g-type'),$('h-g'),'g',byLc,u,h.lc,renderH);
   EXP['h-g']=()=>({file:fname(...base,'natural-antropico'),rows:[[t('h_cls'),cntU(t('h_k')),t('h_pct')]].concat(groups.map(r=>[r.l,r.v,gn?+(r.v/gn*100).toFixed(2):0]))});
   // ---- 3) by cover class and 4) by tenure class (each keeps the other filter, not its own)
   const stackFor=dim=>kind=>{const ci=dim==='l'?3:4,other=dim==='l'?{lc:null,tc:h.tc}:{lc:h.lc,tc:null},sel=dim==='l'?h.lc:h.tc,nm=classNames(dim);
@@ -868,9 +879,15 @@ function dual(id,min,max,a,b,lab,cb){const box=document.getElementById(id);
   box.innerHTML=`<span class="trk"></span><i class="fill"></i><input type="range" min="${min}" max="${max}" value="${a}"><input type="range" min="${min}" max="${max}" value="${b}">`;
   const[i1,i2]=box.querySelectorAll('input'),fill=box.querySelector('.fill'),out=document.getElementById(id+'-v');let tm;
   const paint=()=>{const x=+i1.value,y=+i2.value,sp=Math.max(1,max-min);fill.style.left=((x-min)/sp*100)+'%';fill.style.width=((y-x)/sp*100)+'%';out.textContent=lab(x,y);};
-  const upd=e=>{let x=+i1.value,y=+i2.value;if(e.target===i1&&x>y){x=y;i1.value=x;}if(e.target===i2&&y<x){y=x;i2.value=y;}
-    i1.style.zIndex=e.target===i1?3:2;i2.style.zIndex=e.target===i2?3:2;paint();clearTimeout(tm);tm=setTimeout(()=>cb(x,y),140);};
-  i1.oninput=upd;i2.oninput=upd;paint();}
+  const upd=el=>{let x=+i1.value,y=+i2.value;if(el===i1&&x>y){x=y;i1.value=x;}if(el===i2&&y<x){y=x;i2.value=y;}paint();clearTimeout(tm);tm=setTimeout(()=>cb(x,y),140);};
+  i1.oninput=()=>upd(i1);i2.oninput=()=>upd(i2);paint();
+  const at=e=>{const r=box.getBoundingClientRect();return Math.round(min+Math.min(1,Math.max(0,(e.clientX-r.left)/Math.max(1,r.width)))*(max-min));};
+  const put=v=>{if(act===i1)i1.value=Math.min(v,+i2.value);else i2.value=Math.max(v,+i1.value);upd(act);};
+  let act=null,down=false,from=0;
+  box.onpointerdown=e=>{e.preventDefault();down=true;from=at(e);try{box.setPointerCapture(e.pointerId);}catch(_){}
+    const x=+i1.value,y=+i2.value;act=x===y?(from<x?i1:from>x?i2:null):(Math.abs(from-x)<=Math.abs(from-y)?i1:i2);if(act)put(from);};
+  box.onpointermove=e=>{if(!down)return;const v=at(e);if(!act){if(v===from)return;act=v<from?i1:i2;}put(v);};
+  box.onpointerup=box.onpointercancel=()=>{down=false;act=null;};}
 function fillMu(){const h=S.h,el=document.getElementById('h-mu'),l=h.terr==='BR'?[]:Object.entries(MU_ALL).filter(([k])=>UF_CODE[Math.floor(k/100000)]===h.terr).sort((a,b)=>a[1][0].localeCompare(b[1][0],'pt')).map(([k,v])=>[k,v[0]]);
   opts(el,[['',t('all_mun')]].concat(l),h.mu==null?'':h.mu);el.disabled=h.terr==='BR';}
 function fillH(){const ys=yearsH(),h=S.h,MF=MONTHS[LANG];
@@ -1081,7 +1098,7 @@ function fillFilters(){
    opts(document.getElementById('q-lc'),[['',t('all_cov')]].concat(ao.map(c=>[c,LN[c]])),q.lc==null?'':q.lc);
    opts(document.getElementById('q-tc'),[['',t('all_ten')]].concat(Object.keys(TNn).map(c=>[c,TNn[c]])),q.tc==null?'':q.tc);
    const[pa,pb]=periodAB(q.period),MF=MONTHS[LANG];
-   dual('q-yr',ys[0],last,q.y0,+q.year,(a,b)=>a===b?String(a):a+' – '+b,(a,b)=>{q.y0=a;q.year=String(b);renderQ();});
+   dual('q-yr',ys[0],last,q.y0,+q.year,(a,b)=>a===b?String(a):a+' – '+b,(a,b)=>{q.y0=a;q.year=String(b);q.cy=null;renderQ();});
    dual('q-mo',1,12,pa,pb,(a,b)=>a===b?MONTHS_FULL[LANG][a-1]:MF[a-1]+' – '+MF[b-1],(a,b)=>{q.period=a+'-'+b;renderQ();});}
   opts(document.getElementById('m-uf'),(D.meta.fishnet.ufs||[]).map(u=>[u,UF_NAMES[u]||u]),S.m.uf);
   opts(document.getElementById('m-year'),ys.map(v=>[v,v]),S.m.year);
