@@ -119,7 +119,7 @@ def main():
                     help='shortcut: every year <= this one is a reference year (e.g. 2018 with context data from 2017-06)')
     ap.add_argument('--buffer', type=int, default=7,
                     help='months at the start of the series whose counts are inflated (no fire event lasts longer; default 7)')
-    ap.add_argument('--hex-width', type=float, default=bfc.HEX_WIDTH_M)
+    ap.add_argument('--hex-width', type=float, default=6935.0, help='metres between opposite sides of the 10 km hexagon')
     a = ap.parse_args()
 
     frames = [pd.read_csv(p) for p in a.csv]
