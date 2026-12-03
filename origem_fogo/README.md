@@ -17,9 +17,9 @@ Analysis only: it reads the existing origin product [`fire_origin/version_01`](h
 
 Both count tabs share one layout: numbers by month or year (year chips, dashed mean) → natural / anthropic / other (double ring, donut or 100% bars) → land cover and land tenure cards (ranking, donut, by month, by year) → cover → tenure flow (Sankey and 100% bars) → state and municipality rankings → table. Every chart can be downloaded as PNG or CSV.
 
-**Filters (per tab):** state, municipality, land cover (all legend 1.1 classes), land tenure, and year and month ranges.
+**Filters (per tab):** state, municipality, biome (hotspots only), land cover (all legend 1.1 classes), land tenure, and year and month ranges.
 
-- *Focos de calor*: cover and tenure are exact in any combination, because each hotspot carries both at the same point. The municipality ranking appears with up to 6 years selected.
+- *Focos de calor*: biome, cover and tenure are exact in any combination, because each hotspot carries all three at the same point. The municipality ranking appears with up to 6 years selected.
 - *Focos de origem*: cover and tenure are exact **alone**. Together they exist only by cover group (natural, anthropic, other); the page says so when it happens.
 - The *Focos de calor* numbers were checked against the original monthly CSV under 5 filter scenarios (62 checks, 0 differences).
 
@@ -40,7 +40,7 @@ origem_fogo/
 ├── tables/                # wide CSV tables (one column per class)
 └── app/                   # static page: index.html (one file, Chart.js + Leaflet) + data/
     └── data/
-        ├── focos/         # hotspots: uf.json (state x year x month x cover x tenure), y_<YYYY>.json, m_<UF>.json
+        ├── focos/         # hotspots: uf.json (state x year x month x cover x tenure x biome), y_<YYYY>.json, m_<UF>.json
         ├── br/ r0/ r01/   # origin hotspots: br = Brazil; r0 / r01 = Pará by origin window (start only / first 10%): origin_data.json, cross.json, fishnet_<UF>.json
         └── munis.json, outline_<UF>.json
 ```
@@ -108,3 +108,4 @@ Published with GitHub Pages from `origem_fogo/app` (workflow `.github/workflows/
 - **2026-12-06** – Focos de origem laid out like Focos de calor (numbers by month/year → natural/anthropic/other → cover → tenure → cover × tenure → states and municipalities → table; cover and tenure cards with ranking, donut, by month, by year); every "nº de eventos de fogo" / "nº de origens" became "nº de focos de origem"; top-10 cover × tenure table removed under the Sankey. Focos de calor numbers checked against the source CSV for 5 filter combinations (62 checks, no difference).
 - **2026-12-07** – Metodologia tab rewritten and translated (pt/en/es): two counts, how to use the filters, charts, periods, tenure mapping, limitations, validation; README rewritten (page guide, data layout, known limits).
 - **2026-12-08** – Metodologia: new technical section for developers (table flow from the origin product to the page, folders and sizes, bottlenecks, how to redo each step, how to add biome to the hotspot table); simple 4-step figure of how the origin is generated; removed the sections "What the numbers count" and "Charts".
+- **2026-12-09** – Focos de calor: biome filter (Amazônia, Cerrado, Mata Atlântica, Caatinga, Pantanal, Pampa) and a card "Focos de calor por bioma"; `tools/focos_all_build.py` writes the biome code as the last column of `uf.json`, `y_<YYYY>.json` and `m_<UF>.json` (`app/data/focos/` 52 → 59 MB). Checked against the CSV: 27 checks in 6 scenarios, 0 differences. Origin hotspots have no biome yet.
