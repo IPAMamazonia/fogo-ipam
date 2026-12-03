@@ -319,7 +319,7 @@ function isLight(hex){const h=hex.replace('#','');const [r,g,b]=[0,2,4].map(i=>p
 const GROUP_COLORS={'Floresta':'#1F8D49','Pastagem e Mosaico':'#D6A400','Outras classes':'#8A8A8A'};
 const SEQ=['#FB9C7D','#F5714F','#E8442D','#C42418','#961510','#600806'];
 const SEQ_BINS=[1,2,4,7,11,21];            // lower bounds
-const DIV_NEG=['#2166AC','#67A9CF','#C6DBEF'],DIV_ZERO='#E3E3E3',DIV_POS=['#FCCFBD','#EF8A62','#B2182B'];
+const DIV_NEG=['#2166AC','#67A9CF','#C6DBEF'],DIV_ZERO='#8C8C8C',DIV_POS=['#FCCFBD','#EF8A62','#B2182B'];
 const DIV_BINS=[1,3,6];                     // |delta| lower bounds
 const MONTHS_FULL={pt:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
   en:['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -739,6 +739,65 @@ function hSub(el){if(tab!=='h'||!el?.id||!HSUB.pl)return null;const h=S.h,BN=bio
   if(h.tc.length)p.push(setLab('t',h.tc));
   const yl=el.id==='h-n-card'&&HSUB.gran!=='y'&&HSUB.cy?HSUB.cy.slice().sort((a,b)=>a-b).join(', '):HSUB.yl;
   return HSUB.pl+' · '+yl+' · '+p.join(' · ');}
+// ---- map PNG: the map is redrawn by hand at high resolution (basemap tiles of a deeper zoom, cells, state/biome lines, tenure overlay)
+// plus a header (class + count) and a legend (colour scale + the selected cut). html2canvas cannot do this: it blurs the tile canvases and drops the vector lines.
+function mapCutText(pn){const m=S.m,bn=Object.fromEntries(casc([],[],[]).bs),p=[];
+  if(m.mus.length)p.push((m.mus.length<=3?m.mus.map(k=>(D.muni_names[k]||[k])[0]).join(', '):t('mu_n',{n:m.mus.length}))+' ('+(m.ufs.length<=3?m.ufs.join(', '):t('uf_n',{n:m.ufs.length}))+')');
+  else p.push(m.ufs.length===0?t('brasil'):m.ufs.length<=3?m.ufs.map(u=>UF_NAMES[u]||u).join(', '):t('uf_n',{n:m.ufs.length}));
+  if(m.bios.length)p.push(m.bios.length<=2?m.bios.map(b=>bn[b]||b).join(', '):t('bio_n',{n:m.bios.length}));
+  if(m.mm==='many'){p.push(pn.name);if(m.base==='l'&&m.tf.length)p.push(setLab('t',m.tf));if(m.base==='t'&&m.lf.length)p.push(setLab('l',m.lf));}
+  else{if(m.lf.length)p.push(setLab('l',m.lf));if(m.tf.length)p.push(setLab('t',m.tf));}
+  p.push(periodLabel(m.period)+' '+m.year);p.push(t('mode_'+m.mode));return p.join(' · ');}
+async function saveMapPNG(box,file,w){
+  const{map,pn}=box._m,sz=map.getSize(),zf=map.getZoom(),pb=map.getPixelBounds(),HALF_=Math.PI*6378137;
+  const H1=46,LH=76,k=Math.max(1,Math.min(w>0?4*w/sz.x:4,8,8000/Math.max(sz.x,sz.y+H1+LH))),F='Montserrat,sans-serif';
+  const cv=document.createElement('canvas');cv.width=Math.round(sz.x*k);cv.height=Math.round((sz.y+H1+LH)*k);
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  const sw=256*Math.pow(2,zf),mx2x=x=>((x+HALF_)/(2*HALF_)*sw-pb.min.x)*k,my2y=y=>((HALF_-y)/(2*HALF_)*sw-pb.min.y)*k+H1*k;
+  const ll2=ll=>{const q=map.project(ll,zf);return[(q.x-pb.min.x)*k,(q.y-pb.min.y)*k+H1*k];};
+  // header
+  ctx.fillStyle=pn.color;ctx.beginPath();ctx.roundRect?ctx.roundRect(14*k,15*k,16*k,16*k,4*k):ctx.rect(14*k,15*k,16*k,16*k);ctx.fill();
+  ctx.fillStyle='#1F1F1F';ctx.font=`700 ${17*k}px ${F}`;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(pn.name,38*k,23*k);
+  ctx.fillStyle='#6B6B6B';ctx.font=`600 ${14*k}px ${F}`;ctx.textAlign='right';ctx.fillText(box.querySelector('small').textContent,(sz.x-14)*k,23*k);
+  // map area (clipped)
+  ctx.save();ctx.beginPath();ctx.rect(0,H1*k,sz.x*k,sz.y*k);ctx.clip();
+  ctx.fillStyle='#EEEEEE';ctx.fillRect(0,H1*k,sz.x*k,sz.y*k);
+  // basemap tiles at a deeper zoom (sharper)
+  const zt=Math.min(16,Math.max(0,Math.ceil(zf+Math.log2(k)))),f=Math.pow(2,zt-zf),n=Math.pow(2,zt);
+  const tx0=Math.max(0,Math.floor(pb.min.x*f/256)),tx1=Math.min(n-1,Math.floor(pb.max.x*f/256)),ty0=Math.max(0,Math.floor(pb.min.y*f/256)),ty1=Math.min(n-1,Math.floor(pb.max.y*f/256));
+  const jobs=[];for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++)jobs.push(new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,(x*256/f-pb.min.x)*k,(y*256/f-pb.min.y)*k+H1*k,256/f*k+1,256/f*k+1);ok();};im.onerror=()=>ok();setTimeout(ok,15000);
+    im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${zt}/${y}/${x}`;}));
+  await Promise.all(jobs);
+  // tenure overlay image
+  for(const l of Object.values(map._layers)){if(l instanceof L.ImageOverlay&&l._image&&l._image.complete){const b=l.getBounds(),a=ll2(b.getNorthWest()),c=ll2(b.getSouthEast());ctx.globalAlpha=l.options.opacity??1;ctx.drawImage(l._image,a[0],a[1],c[0]-a[0],c[1]-a[1]);ctx.globalAlpha=1;}}
+  // background hexagon grid + cells
+  const cellsDraw=(list,cm)=>{for(const v of list){
+    if(v.hex){const r=Math.max(2.2*k,cm/Math.sqrt(3)*sw/(2*HALF_)*k),cx=mx2x(v.mx),cy=my2y(v.my);if(cx+r<0||cy+r<H1*k||cx-r>cv.width||cy-r>cv.height)continue;
+      ctx.fillStyle=v.col;ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i+30);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();continue;}
+    const x=mx2x(v.ix*cm),y=my2y((v.iy+1)*cm),ww=Math.max(2*k,cm*sw/(2*HALF_)*k);ctx.fillStyle=v.col;ctx.fillRect(x,y,ww+.5,ww+.5);}};
+  if(map._grid){const o=map._grid.options,r=o.cm/Math.sqrt(3)*sw/(2*HALF_)*k;if(r>=2.2*k/2){ctx.fillStyle='rgba(60,60,60,.05)';ctx.strokeStyle='rgba(60,60,60,.28)';ctx.lineWidth=.6*k;
+    for(const v of o.list){const cx=mx2x(v.mx),cy=my2y(v.my);if(cx+r<0||cy+r<H1*k||cx-r>cv.width||cy-r>cv.height)continue;ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i+30);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();ctx.stroke();}}}
+  if(map._fish)cellsDraw(map._fish.options.list,map._fish.options.cm);
+  // boundary lines (states, biomes, municipalities): whatever vector layers are on the map
+  const rings=(a,out)=>{if(!a.length)return out;if(a[0] instanceof L.LatLng)out.push(a);else a.forEach(x=>rings(x,out));return out;};
+  for(const l of Object.values(map._layers)){if(!(l instanceof L.Polyline)||l.options.pane!=='lines')continue;const o=l.options;
+    ctx.strokeStyle=o.color;ctx.globalAlpha=Math.min(1,(o.opacity??.8)+.1);ctx.lineWidth=Math.max(1,o.weight*1.3)*k;ctx.setLineDash(o.dashArray?String(o.dashArray).split(/[ ,]+/).map(x=>+x*k):[]);ctx.lineJoin='round';
+    for(const rg of rings(l.getLatLngs(),[])){ctx.beginPath();rg.forEach((p,i)=>{const[x,y]=ll2(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});if(l instanceof L.Polygon)ctx.closePath();ctx.stroke();}}
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(60,60,60,.75)';ctx.font=`500 ${8*k}px ${F}`;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',(sz.x-6)*k,(H1+sz.y-4)*k);
+  ctx.restore();
+  // legend: colour scale (read from the page) + the selected cut
+  const y0=(H1+sz.y)*k;ctx.fillStyle='#fff';ctx.fillRect(0,y0,cv.width,LH*k);ctx.strokeStyle='#E4E4E4';ctx.lineWidth=k;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(cv.width,y0);ctx.stroke();
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=`700 ${11*k}px ${F}`;ctx.fillStyle='#1F1F1F';
+  const sc=document.getElementById('m-scale'),ttl=sc.querySelector('b')?.textContent||'';let x=14*k;ctx.fillText(ttl,x,(H1+sz.y+18)*k);x+=ctx.measureText(ttl).width+10*k;
+  sc.querySelectorAll('span').forEach(sp=>{const cs=getComputedStyle(sp),tx=sp.textContent;ctx.font=`600 ${11*k}px ${F}`;const bw=Math.max(34*k,ctx.measureText(tx).width+14*k);
+    ctx.fillStyle=cs.backgroundColor;ctx.fillRect(x,(H1+sz.y+8)*k,bw,20*k);ctx.fillStyle=cs.color;ctx.textAlign='center';ctx.fillText(tx,x+bw/2,(H1+sz.y+18)*k);ctx.textAlign='left';x+=bw;});
+  ctx.fillStyle='#1F1F1F';ctx.font=`600 ${12.5*k}px ${F}`;ctx.textAlign='left';
+  const cut=mapCutText(pn),maxW=(sz.x-28)*k;let line=cut,lines=[];
+  for(const wd of cut.split(' ')){const tst=(lines.at(-1)?lines.at(-1)+' ':'')+wd;if(lines.length&&ctx.measureText(tst).width<=maxW)lines[lines.length-1]=tst;else if(!lines.length)lines.push(wd);else lines.push(wd);}
+  lines=lines.slice(0,2);lines.forEach((ln,i)=>ctx.fillText(ln,14*k,(H1+sz.y+47+i*16)*k));
+  ctx.strokeStyle='#D9D9D9';ctx.lineWidth=k;ctx.strokeRect(k/2,k/2,cv.width-k,cv.height-k);
+  await new Promise(ok=>cv.toBlob(b=>{saveBlob(b,file+'.png');ok();},'image/png'));}
 async function savePNG(el,file,w){
   // w = layout width of the figure in CSS px (0 = as on screen). The resolution stays high: the capture is always rendered at up to 4x,
   // and the charts are redrawn at that density, so a narrower figure only changes the proportions (bigger text relative to the plot).
@@ -770,7 +829,7 @@ function addDL(host,id,target,where){
   const d=document.createElement('span');d.className='dl';
   d.innerHTML=`<button type="button" data-k="csv" title="${t('dl_csv')}">CSV</button><button type="button" data-k="png" title="${t('dl_png')}">PNG<span class="arr" data-k="pngw" title="${t('png_w')}">▾</span></button>`;
   (where||host).appendChild(d);
-  const run=async(btn,w)=>{const x=EXP[id]();btn.disabled=true;try{await savePNG(target||host,x.file,w);}catch(err){alert('PNG: '+err);}finally{btn.disabled=false;}};
+  const run=async(btn,w)=>{const x=EXP[id]();btn.disabled=true;try{const tg=target||host;if(tg._m)await saveMapPNG(tg,x.file,w);else await savePNG(tg,x.file,w);}catch(err){alert('PNG: '+err);}finally{btn.disabled=false;}};
   d.onclick=async e=>{const k=e.target.dataset.k;if(!k||!EXP[id])return;const x=EXP[id]();
     if(k==='csv'){saveBlob(new Blob([toCSV(x.rows)],{type:'text/csv;charset=utf-8'}),x.file+'.csv');return;}
     const btn=d.querySelector('button[data-k=png]');
@@ -1311,7 +1370,7 @@ function drawM(){
   if(mode==='n'){sc.innerHTML=`<b style="margin-right:8px">${t('sc_n',{km:(FN.cell_m/1000).toLocaleString(LANG==='en'?'en-US':'pt-BR')})}</b>`+SEQ.map((c,i)=>{const a=SEQ_BINS[i],b=SEQ_BINS[i+1];return`<span style="background:${c};color:${i>1?'#fff':'#1F1F1F'}">${b?(b-1===a?a:a+'–'+(b-1)):'≥'+a}</span>`;}).join('');}
   else{const lab=['6','3–5','1–2'];sc.innerHTML=`<b style="margin-right:8px">${t('sc_d')}</b>`+
     DIV_NEG.map((c,i)=>`<span style="background:${c};color:${i<2?'#fff':'#1F1F1F'}">${i===0?'≤ −6':'−'+lab[i]}</span>`).join('')+
-    `<span style="background:${DIV_ZERO}">0</span>`+DIV_POS.map((c,i)=>`<span style="background:${c};color:${i>0?'#fff':'#1F1F1F'}">${i===2?'≥ +6':'+'+lab[2-i]}</span>`).join('');}
+    `<span style="background:${DIV_ZERO};color:#fff">0</span>`+DIV_POS.map((c,i)=>`<span style="background:${c};color:${i>0?'#fff':'#1F1F1F'}">${i===2?'≥ +6':'+'+lab[2-i]}</span>`).join('');}
   const noteBase=noRef?(mode==='p'&&!prevOk?(ys.includes(y-1)&&monthsAll.some(mo=>hasMonth(y-1,mo))?t('m_noprev_inc',{y:y-1,r:reliableFrom()?monthList([+reliableFrom().slice(5)-1||12]):''}):t('m_noprev',{y:y-1,a:yearsAvail()[0]})):t('m_nohist')):mode==='n'?t('m_note_n'):mode==='p'?t('m_note_p',{y:y-1}):t('m_note_a',{a:hist[0],b:hist.at(-1)});
   document.getElementById('m-note').textContent=noteBase+(dropped.length?' '+t('m_dropped',{m:monthList(dropped),y:y-1}):'')+(inflNow.length?' '+t('m_infl',{m:monthList(inflNow),y}):'');
   // maps
@@ -1353,8 +1412,8 @@ function drawM(){
     }
     const list=[...vals.values()];
     if(S.m.lay.grid){const us=(m.ufs.length?m.ufs:Object.keys(GEO.grid)).filter(u=>GEO.grid[u]),gl=[].concat(...us.map(u=>GEO.grid[u].pts));
-      if(gl.length)new HexGridLayer({list:gl,cm:GEO.grid[us[0]].cm||cm,zIndex:2}).addTo(map);}
-    new FishnetLayer({list,cm,zIndex:3}).addTo(map);
+      if(gl.length)map._grid=new HexGridLayer({list:gl,cm:GEO.grid[us[0]].cm||cm,zIndex:2}).addTo(map);}
+    map._fish=new FishnetLayer({list,cm,zIndex:3}).addTo(map);div._m={map,pn};
     drawGeo(map);
     const GX=new Map();for(const v of list){const k=Math.floor(v.mx/cm)+','+Math.floor(v.my/cm);(GX.get(k)||GX.set(k,[]).get(k)).push(v);}
     const nearest=pt=>{let b=null,bd=1e18;const gx=Math.floor(pt.x/cm),gy=Math.floor(pt.y/cm);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const v of GX.get((gx+i)+','+(gy+j))||[]){const d=(v.mx-pt.x)**2+(v.my-pt.y)**2;if(d<bd){bd=d;b=v;}}return bd<(cm*0.6)**2?b:null;};
