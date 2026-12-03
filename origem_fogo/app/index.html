@@ -1230,7 +1230,8 @@ async function ensureFN(){
   document.getElementById('m-ten-wrap').hidden=!(one&&(D.meta.tenure_overlays||{})[one]);
   await ensureGeo();
   return run===FN_RUN;}
-async function renderM(){const ok=await ensureFN();if(!ok||tab!=='m')return;drawM();}
+function mToUrl(){const u=new URL(location),m=S.m;for(const[k,v] of [['uf',m.ufs],['bio',m.bios]]){if(v.length)u.searchParams.set(k,v.join(','));else u.searchParams.delete(k);}history.replaceState(null,'',u);}
+async function renderM(){const ok=await ensureFN();if(!ok||tab!=='m')return;mToUrl();drawM();}
 function drawM(){
   const m=S.m;document.getElementById('m-mnote').textContent=t(m.mm==='one'?'m_mn_one':m.base==='t'?'m_mn_t':m.grp==='g'?'m_mn_g':'m_mn_l');
   const y=+m.year,monthsAll=periodMonths(m.period).filter(mo=>hasMonth(+m.year,mo)),ys=yearsAll(),mode=m.mode;
@@ -1562,7 +1563,8 @@ function fillFilters(){
 }
 async function boot(){
   await loadCuts();await loadCut(CUT);await loadH();GEO.idx=await fetchJ('data/geo/index.json');
-  {const fu=D.meta.fishnet.ufs||[];S.m.ufs=[fu.includes('PA')?'PA':fu[0]].filter(Boolean);}
+  {const fu=D.meta.fishnet.ufs||[],up=new URLSearchParams(location.search);   // no parameter = Brazil (all states); ?uf=PA,MT and ?bio=CER pre-select
+   S.m.ufs=(up.get('uf')||'').split(',').filter(u=>fu.includes(u));S.m.bios=(up.get('bio')||'').split(',').filter(b=>Object.values(BIO_CODE).includes(b));}
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();
   seg('m-mode','mode',S.m,renderM);initWinTip();
