@@ -561,6 +561,15 @@ function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='n
 function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
 function baseQ(){const q=S.q;return [q.terr,q.both?'cobertura-x-fundiario':q.dim==='l'?'cobertura':'fundiario',(q.y0&&+q.y0<+q.year?q.y0+'-':'')+q.year,periodSlug(q.period)];}
 function baseM(){const m=S.m;return [m.uf,m.dim==='l'?(m.grp==='g'?'cobertura-grupos':'cobertura'):'fundiario',m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
+// PNG subtitle (Focos de calor): only the period and the selected territory (biome / state / municipalities), no filter explanations
+const HSUB={};
+function hSub(el){if(tab!=='h'||!el?.id||!HSUB.pl)return null;const h=S.h,BN=biomeNames(),p=[];
+  if(h.bi!=null)p.push(BN[h.bi]);
+  if(h.mus.length)p.push(h.mus.length<=6?h.mus.map(k=>(MU_ALL[k]||[k])[0]).join(', ')+' ('+h.terr+')':t('mu_n',{n:h.mus.length})+' ('+h.terr+')');
+  else if(h.terr!=='BR')p.push(UF_NAMES[h.terr]||h.terr);
+  else if(h.bi==null)p.push(t('brasil'));
+  const yl=el.id==='h-n-card'&&HSUB.gran!=='y'&&HSUB.cy?HSUB.cy.slice().sort((a,b)=>a-b).join(', '):HSUB.yl;
+  return HSUB.pl+' · '+yl+' · '+p.join(' · ');}
 async function savePNG(el,file){
   // high resolution: charts are redrawn at 4x pixel density (crisp text/lines), the rest of the card is rendered at the same scale
   const r=el.getBoundingClientRect(),k=Math.max(1,Math.min(4,8000/Math.max(r.width,r.height,1)));
@@ -569,7 +578,8 @@ async function savePNG(el,file){
     const c=await html2canvas(el,{backgroundColor:'#ffffff',scale:k,useCORS:true,logging:false,
       ignoreElements:e=>!!(e.classList&&(e.classList.contains('dl')||e.classList.contains('leaflet-control-container'))),
       // the saved image keeps only what reads the chart: title, subtitle, chart and legend (no view switch, year chips or buttons)
-      onclone:d=>{d.querySelectorAll('.ctype,.chips,.dl,.lbltgl').forEach(x=>x.remove());}});
+      onclone:d=>{d.querySelectorAll('.ctype,.chips,.dl,.lbltgl').forEach(x=>x.remove());
+        const sub=hSub(el),cl=sub&&d.getElementById(el.id)?.querySelector('.sub');if(cl)cl.textContent=sub;}});
     await new Promise(ok=>c.toBlob(b=>{saveBlob(b,file+'.png');ok();},'image/png'));}
   finally{chs.forEach((c,i)=>{c.options.devicePixelRatio=old[i]||window.devicePixelRatio||1;c.resize();});}}
 function addDL(host,id,target,where){
@@ -824,6 +834,7 @@ async function renderH(){
   gbox.innerHTML=segHTML([['m',t('v_m')],['y',t('v_y')],['c',t('v_c')],['l',t('v_l')]],gran);if(gran!=='y')gbox.insertAdjacentHTML('beforeend',`<button type="button" class="lbltgl${HLBL.n?' on':''}" title="${t('lbln_tip')}">${t('lbln')}</button>`);
   bindSeg(gbox,v=>{h.gran=v;renderH();});gbox.querySelector('.lbltgl')?.addEventListener('click',()=>{HLBL.n=!HLBL.n;renderH();});
   const cy=(h.cy||(y0===y1?[y1,y1-1].filter(v=>ys.includes(v)):ys.filter(v=>v>=y0&&v<=y1).slice(-3))).slice().sort((a,b)=>b-a);
+  Object.assign(HSUB,{pl,yl,cy,gran});
   const chips=$('h-chips');chips.hidden=!['m','c','l'].includes(gran);
   $('h-n').parentElement.style.height=gran==='c'||gran==='l'?'380px':'';
   chips.innerHTML=`<span>${t('chips_t')}</span>`+ys.slice().reverse().map(v=>`<button type="button" class="chip${cy.includes(v)?' on':''}" data-y="${v}">${v}</button>`).join('')+`<button type="button" class="chip auto${h.cy?'':' on'}" data-y="auto">${t('chips_auto')}</button>`;
