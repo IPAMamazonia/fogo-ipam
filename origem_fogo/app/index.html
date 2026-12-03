@@ -1037,31 +1037,112 @@ function inputsHTML(){
   <li>${X[12]}: ${c('projects/ee-ipam/assets/IPAM/FOGO/ORIGEM_PA_HEX10KM_V1')} (${X[13]}), ${c('projects/ee-ipam/assets/IPAM/FOGO/ORIGEM_BR_HEX10KM_V1')} (${X[14]})</li>
   <li>${X[15]}: ${c('tensorflow-245723.tabelas.focos_calor_fogo_2003_2026')} (${X[16]})</li></ul>`;}
 function renderAbout(){
-  const mt=D.meta,ms=mt.months,first=ms[0],last=ms.at(-1);
-  const pt=`<h2>O que é uma "origem"</h2>
-  <p>Cada <b>evento de fogo</b> vem do produto de trajetória do Monitor do Fogo: focos de calor agrupados no espaço e no tempo (ST-DBSCAN) e cruzados com as cicatrizes mensais. Dentro de cada evento, o tempo relativo de propagação (R) vai de 0 (início) a 1 (fim). Na página isso é a "Janela de origem": quanto do começo de cada evento de fogo conta como origem (na base técnica, tempo relativo R de 0 a 1):</p>
-  <ul><li><b>Só o início (0%)</b>, o padrão (R = 0): os pixels onde o evento de fogo começou (<code>fire_origin_point = 1</code>).</li>
-  <li><b>Primeiros 10% do evento de fogo</b> (R ≤ 0,1): a zona queimada no começo do evento (<code>fire_origin_zone = 1</code>), mais larga que o início.</li></ul>
-  <p>Os anos disponíveis podem ser diferentes em cada janela enquanto o processamento não termina; a faixa no topo da página diz quais anos estão em cada uma.</p>
+  const mt=D.meta,ms=mt.months,first=ms[0],last=ms.at(-1),hl=(HD.meta?.months.at(-1)||'').replace('_','-'),lastd=last.replace('_','-'),fd=first.replace('_','-');
+  if(!HD.meta){loadH().then(()=>{if(tab==='a')renderAbout();});}
+  const A={
+pt:`<h2>Duas abas, duas contagens</h2>
+  <ul><li><b>Focos de calor</b>: todas as detecções do satélite de referência (AQUA M-T, INPE) de 2003 a ${hl}, sem depender da trajetória do fogo. Cada foco já vem com a cobertura (legenda 1.1) e a categoria fundiária do mesmo ponto, por isso os filtros de cobertura e de fundiário funcionam juntos e dão números exatos.</li>
+  <li><b>Focos de origem</b>: um foco de origem é o ponto onde um evento de fogo começou. Cada evento de fogo é contado uma vez (1 evento de fogo = 1 foco de origem), na cobertura e na categoria fundiária do seu início. Vem do produto de trajetória do Monitor do Fogo, a partir de jul/2024.</li></ul>
+  <p>Os dois conjuntos são independentes e têm períodos diferentes (focos de calor até ${hl}; focos de origem até ${lastd}). Compare só períodos completos nos dois.</p>
+  <h2>Como usar os filtros</h2>
+  <ul><li><b>Estado e município</b>, <b>cobertura</b> e <b>categoria fundiária</b> valem para a aba inteira. Cobertura e fundiário são filtros separados e podem ser combinados.</li>
+  <li>Os <b>controles de ano e de mês</b> são faixas (início e fim). Todos os números, gráficos, rankings e a tabela mudam com elas.</li>
+  <li>O ranking de municípios dos focos de calor aparece com até 6 anos selecionados (para não carregar todos os arquivos de uma vez).</li>
+  <li>Em <b>Focos de origem</b>, cobertura e fundiário juntos só existem por grupo (natural, antrópico, outros): os números são do grupo da cobertura escolhida, e a página avisa quando isso acontece.</li></ul>
+  <h2>O que é uma "origem"</h2>
+  <p>Cada <b>evento de fogo</b> vem do produto de trajetória: focos de calor agrupados no espaço e no tempo (ST-DBSCAN) e cruzados com as cicatrizes mensais. Dentro de cada evento, o tempo relativo de propagação (R) vai de 0 (início) a 1 (fim). A "Janela de origem" define quanto do começo conta como origem:</p>
+  <ul><li><b>Só o início (0%)</b>, o padrão (R = 0): os pixels onde o evento começou (<code>fire_origin_point = 1</code>).</li>
+  <li><b>Primeiros 10% do evento</b> (R ≤ 0,1): a zona queimada no começo (<code>fire_origin_zone = 1</code>), mais larga que o início.</li></ul>
+  <p>Os anos disponíveis podem diferir entre as janelas enquanto o processamento não termina; a faixa no topo diz quais anos estão em cada uma.</p>
   <h2>O que os números contam</h2>
-  <ul><li><b>Pará: 1 evento de fogo = 1 origem.</b> Cada evento (<code>fire_cluster_id</code>) é contado uma vez, no mês em que começou, isto é, no primeiro mês em que aparece na série. Ele entra na cobertura, categoria fundiária e município mais frequentes entre os seus pixels de origem nesse mês, e no hexágono cujo centro está mais perto da média desses pixels. Sem essa regra, 38% das linhas do Pará (2019–2026) repetiriam um evento de fogo já contado. Eventos de fogo que começaram antes de janeiro de 2019 aparecem em janeiro de 2019.</li>
-  <li><b>Brasil: 1 evento de fogo = 1 origem.</b> Mesma regra do Pará: cada evento é contado uma vez, no primeiro mês em que aparece, com a cobertura e a categoria fundiária mais frequentes entre os pixels de origem, e no hexágono mais próximo da média desses pixels. Um evento na divisa de UFs fica com a UF de mais pixels de origem. Completo de jul/2024 a out/2026 (um evento dura no máximo 6 meses nos dados, então o primeiro mês é confiável a partir de 6 meses depois do início da série completa); meses anteriores estão em processamento. A 2ª e a 3ª classe de cada evento estão nos arquivos de trabalho, mas ainda não aparecem nesta página.</li></ul>
-  <p>As duas seleções (Pará e Brasil) usam a mesma regra e têm períodos diferentes; compare só períodos completos nas duas. Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</p>
+  <ul><li><b>1 evento de fogo = 1 foco de origem</b> (Pará e Brasil, mesma regra). Cada evento (<code>fire_cluster_id</code>) é contado uma vez, no primeiro mês em que aparece. Ele entra na cobertura, categoria fundiária e município mais frequentes entre os seus pixels de origem nesse mês, e no hexágono mais próximo da média desses pixels. Um evento na divisa de UFs fica com a UF de mais pixels de origem. Sem essa regra, 38% das linhas do Pará (2019–2026) repetiriam um evento já contado.</li>
+  <li><b>Períodos:</b> Brasil completo de jul/2024 a out/2026 (um evento dura no máximo 6 meses nos dados, então o primeiro mês só é confiável 6 meses depois do início da série completa); meses anteriores estão em processamento. Pará a partir de 2019; eventos que começaram antes de jan/2019 aparecem em jan/2019. A 2ª e a 3ª classe de cada evento estão nos arquivos de trabalho, mas não aparecem nesta página.</li>
+  <li>Áreas queimadas sem trajetória estimada não têm origem e ficam de fora.</li></ul>
   <h2>Contagem e área</h2>
-  <p>Todos os números são <b>contagens</b>: eventos de fogo ou origens (pontos de início), focos de calor (detecções do satélite AQUA M-T) e a razão eventos de fogo por 1.000 focos de calor. Nenhum é área. A única área citada é a do hexágono (41,65 km²), que é o tamanho da célula, não do que queimou. Área queimada (ha) não está nesta página.</p>
-  <h2>Grade hexagonal</h2>
-  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, cerca de 41,6 km² e 6,9 km entre lados opostos), selecionados em cada UF. Pixels de origem fora da UF, nos hexágonos de borda, ficam de fora. "vs ano anterior" compara com o mesmo período do ano anterior; "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
+  <p>Todos os números são <b>contagens</b>: focos de calor (detecções do satélite) e focos de origem (pontos de início de eventos de fogo). Nenhum é área. A única área citada é a do hexágono (41,65 km²), que é o tamanho da célula, não do que queimou. Área queimada (ha) não está nesta página.</p>
+  <h2>Gráficos</h2>
+  <p>Cada aba segue a mesma ordem: números por mês ou ano (com a média e outros anos para comparar), natural / antrópico / outros (anel duplo, donut ou barras 100%), cobertura e fundiário (ranking, donut, por mês ou por ano), o fluxo cobertura → fundiário (Sankey e barras 100%), rankings de estados e municípios e a tabela. Natural = classes 1 a 4 da legenda 1.1; antrópico = 5 a 9; outros = as demais. A média tracejada é a média do mesmo mês em todos os anos disponíveis.</p>
+  <h2>Grade hexagonal e Fishnet</h2>
+  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, cerca de 41,6 km² e 6,9 km entre lados opostos), selecionados em cada UF. Pixels de origem fora da UF, nos hexágonos de borda, ficam de fora. Na aba Fishnet, "vs ano anterior" compara com o mesmo período do ano anterior e "vs média" compara com a média do mesmo período em todos os anos anteriores disponíveis.</p>
   <h2>Categorias fundiárias (7 classes)</h2>
-  <p>Assentamento, Terra Indígena, Unidade de Conservação, FPND (florestas públicas não destinadas), outras terras públicas, imóveis rurais e outros. Onde categorias se sobrepõem, vale a ordem de prioridade da base fundiária.</p>
-  <h2>Focos de calor</h2>
-  <p>A aba Focos de calor usa todos os focos do satélite de referência (AQUA M-T, INPE), de 2003 a ${(HD.uf?.meta.months.at(-1)||'').replace('_','-')}, sem depender da trajetória do fogo. Cada foco tem a cobertura (legenda 1.1) e a categoria fundiária do mesmo ponto, então o filtro de classe e o fluxo cobertura → fundiário são exatos. A aba Focos de origem conta só os pontos de início dos eventos de fogo (produto de trajetória) e, no fim, compara os dois.</p>
+  <p>Assentamento, Terra Indígena, Unidade de Conservação, FPND (florestas públicas não destinadas), outras terras públicas, imóveis rurais e outros. Onde categorias se sobrepõem, vale a ordem de prioridade da base fundiária. Nos focos de calor, a coluna <code>fundiaria_n2</code> do arquivo é ligada às 7 classes assim: Assentamento → 1; Terra Indígena → 2; UCs → 3; FPND → 4; Terras Públicas, Quilombos e Área militar → 5; Imóveis SIGEF → 6; Imóveis CAR, Sem Informação e Outros → 7. A base dos focos de calor inclui CAR e a dos focos de origem não, e as prioridades de sobreposição podem diferir, então as categorias das duas abas são parecidas, mas não idênticas.</p>
   ${inputsHTML()}
-  <p>Meses disponíveis: ${first} a ${last} · gerado em ${mt.generated}.</p>
+  <p>Meses disponíveis: focos de calor de 2003 a ${hl}; focos de origem de ${fd} a ${lastd} · gerado em ${mt.generated}.</p>
   <h2>Limitações</h2>
-  <ul><li>Focos de calor × origens: o cruzamento é por município, ano e mês; a cobertura é ligada pelo nome da classe (legenda 1.1) só para comparar a distribuição: os mapas diferem, e quase não há Mosaico de Usos entre os focos de calor da Amazônia, então não se calcula razão por classe. O fundiário dos focos de calor (<code>fundiaria_n2</code>) é ligado às 7 classes assim: Assentamento → 1; Terra Indígena → 2; UCs → 3; FPND → 4; Terras Públicas, Quilombos e Área militar → 5; Imóveis SIGEF → 6; Imóveis CAR, Sem Informação e Outros → 7. A base dos focos de calor inclui CAR e a nossa não, e as prioridades de sobreposição podem diferir; a razão por classe é aproximada. Os focos de calor vêm de um só satélite.</li><li>Produto de origem em versão 1: parâmetros do ST-DBSCAN e da classificação ainda podem mudar.</li>
-  <li>Um evento conta onde estão os seus pixels de origem, não onde queimou mais; a contagem quando esses pixels cruzam limites está descrita em "O que os números contam".</li>
-  <li>A trajetória só existe a partir de 2019, então a média histórica cobre 2019 em diante.</li></ul>`;
-  document.getElementById('about').innerHTML=pt;
+  <ul><li>Os focos de calor vêm de um só satélite, e o mapa de cobertura dos focos de calor pode diferir do usado nos focos de origem.</li>
+  <li>Produto de origem em versão 1: parâmetros do ST-DBSCAN e da classificação ainda podem mudar.</li>
+  <li>Um evento conta onde estão os seus pixels de origem, não onde queimou mais.</li>
+  <li>A trajetória só existe a partir de 2019, então a média histórica dos focos de origem cobre 2019 em diante (e a do Brasil completo, a partir de jul/2024).</li>
+  <li>Os números da aba Focos de calor foram conferidos contra o arquivo mensal original em vários filtros (total, cobertura, fundiário, grupos, fluxos, meses, anos, estados e municípios), sem diferenças.</li></ul>`,
+en:`<h2>Two tabs, two counts</h2>
+  <ul><li><b>Hotspots</b>: every detection of the reference satellite (AQUA M-T, INPE) from 2003 to ${hl}, independent of fire trajectory. Each hotspot already carries the land cover (legend 1.1) and land tenure at the same point, so the cover and tenure filters work together and give exact numbers.</li>
+  <li><b>Origin hotspots</b>: an origin hotspot is the point where a fire event started. Each fire event is counted once (1 fire event = 1 origin hotspot), in the land cover and tenure of its start. It comes from the Fire Monitor trajectory product, from Jul/2024.</li></ul>
+  <p>The two sets are independent and cover different periods (hotspots to ${hl}; origin hotspots to ${lastd}). Compare only periods that are complete in both.</p>
+  <h2>How to use the filters</h2>
+  <ul><li><b>State and municipality</b>, <b>land cover</b> and <b>land tenure</b> apply to the whole tab. Cover and tenure are separate filters and can be combined.</li>
+  <li>The <b>year and month controls</b> are ranges (start and end). All numbers, charts, rankings and the table change with them.</li>
+  <li>The municipality ranking of hotspots appears with up to 6 years selected (to avoid loading every file at once).</li>
+  <li>In <b>Origin hotspots</b>, cover and tenure together only exist by group (natural, anthropic, other): numbers are for the group of the chosen cover, and the page says so when that happens.</li></ul>
+  <h2>What an "origin" is</h2>
+  <p>Each <b>fire event</b> comes from the trajectory product: hotspots clustered in space and time (ST-DBSCAN) and crossed with the monthly burn scars. Within each event, the relative propagation time (R) goes from 0 (start) to 1 (end). The "Origin window" sets how much of the beginning counts as origin:</p>
+  <ul><li><b>Start only (0%)</b>, the default (R = 0): the pixels where the event started (<code>fire_origin_point = 1</code>).</li>
+  <li><b>First 10% of the event</b> (R ≤ 0.1): the zone burned at the beginning (<code>fire_origin_zone = 1</code>), wider than the start.</li></ul>
+  <p>Available years may differ between windows while processing is unfinished; the bar at the top says which years each has.</p>
+  <h2>What the numbers count</h2>
+  <ul><li><b>1 fire event = 1 origin hotspot</b> (Pará and Brazil, same rule). Each event (<code>fire_cluster_id</code>) is counted once, in the first month it appears. It takes the most frequent land cover, tenure and municipality among its origin pixels that month, and the hexagon closest to the mean of those pixels. An event on a state border goes to the state with most origin pixels. Without this rule, 38% of Pará rows (2019–2026) would repeat an event already counted.</li>
+  <li><b>Periods:</b> Brazil complete from Jul/2024 to Oct/2026 (an event lasts at most 6 months in the data, so the first month is reliable only 6 months after the start of the complete series); earlier months are still being processed. Pará from 2019; events that began before Jan/2019 appear in Jan/2019. The 2nd and 3rd class of each event are in the working files but not on this page.</li>
+  <li>Burned areas without an estimated trajectory have no origin and are left out.</li></ul>
+  <h2>Count and area</h2>
+  <p>All numbers are <b>counts</b>: hotspots (satellite detections) and origin hotspots (start points of fire events). None is an area. The only area mentioned is the hexagon (41.65 km²), the cell size, not what burned. Burned area (ha) is not on this page.</p>
+  <h2>Charts</h2>
+  <p>Each tab follows the same order: numbers by month or year (with the mean and other years to compare), natural / anthropic / other (double ring, donut or 100% bars), land cover and tenure (ranking, donut, by month or by year), the cover → tenure flow (Sankey and 100% bars), rankings of states and municipalities, and the table. Natural = classes 1 to 4 of legend 1.1; anthropic = 5 to 9; other = the rest. The dashed mean is the mean of the same month over all available years.</p>
+  <h2>Hexagon grid and Fishnet</h2>
+  <p>10 km hexagons (<code>sul_america_hex_grid_010km</code>, about 41.6 km² and 6.9 km between opposite sides), selected in each state. Origin pixels outside the state, in border hexagons, are left out. On the Fishnet tab, "vs previous year" compares with the same period of the previous year and "vs mean" compares with the mean of the same period over all earlier years available.</p>
+  <h2>Land tenure categories (7 classes)</h2>
+  <p>Settlement, Indigenous Land, Conservation Unit, FPND (undesignated public forests), other public land, rural properties and others. Where categories overlap, the priority order of the tenure base applies. For hotspots, the <code>fundiaria_n2</code> column of the file maps to the 7 classes as: Assentamento → 1; Terra Indígena → 2; UCs → 3; FPND → 4; Terras Públicas, Quilombos and Área militar → 5; Imóveis SIGEF → 6; Imóveis CAR, Sem Informação and Outros → 7. The hotspot base includes CAR and the origin base does not, and overlap priorities may differ, so the categories of the two tabs are similar but not identical.</p>
+  ${inputsHTML()}
+  <p>Months available: hotspots 2003 to ${hl}; origin hotspots ${fd} to ${lastd} · generated ${mt.generated}.</p>
+  <h2>Limitations</h2>
+  <ul><li>Hotspots come from a single satellite, and the land cover map of the hotspots may differ from the one used for origin hotspots.</li>
+  <li>Origin product in version 1: ST-DBSCAN and classification parameters may still change.</li>
+  <li>An event counts where its origin pixels are, not where most burned.</li>
+  <li>The trajectory only exists from 2019, so the historical mean of origin hotspots covers 2019 onwards (and the complete Brazil series, from Jul/2024).</li>
+  <li>The Hotspots tab numbers were checked against the original monthly file under several filters (total, cover, tenure, groups, flows, months, years, states and municipalities), with no differences.</li></ul>`,
+es:`<h2>Dos pestañas, dos conteos</h2>
+  <ul><li><b>Focos de calor</b>: todas las detecciones del satélite de referencia (AQUA M-T, INPE) de 2003 a ${hl}, sin depender de la trayectoria del fuego. Cada foco ya trae la cobertura (leyenda 1.1) y la tenencia del mismo punto, por eso los filtros de cobertura y tenencia funcionan juntos y dan números exactos.</li>
+  <li><b>Focos de origen</b>: un foco de origen es el punto donde empezó un evento de fuego. Cada evento se cuenta una vez (1 evento de fuego = 1 foco de origen), en la cobertura y la tenencia de su inicio. Viene del producto de trayectoria del Monitor del Fuego, desde jul/2024.</li></ul>
+  <p>Los dos conjuntos son independientes y tienen períodos distintos (focos de calor hasta ${hl}; focos de origen hasta ${lastd}). Compare solo períodos completos en ambos.</p>
+  <h2>Cómo usar los filtros</h2>
+  <ul><li><b>Estado y municipio</b>, <b>cobertura</b> y <b>tenencia</b> valen para toda la pestaña. Cobertura y tenencia son filtros separados y se pueden combinar.</li>
+  <li>Los <b>controles de año y de mes</b> son rangos (inicio y fin). Todos los números, gráficos, rankings y la tabla cambian con ellos.</li>
+  <li>El ranking de municipios de los focos de calor aparece con hasta 6 años seleccionados (para no cargar todos los archivos a la vez).</li>
+  <li>En <b>Focos de origen</b>, cobertura y tenencia juntas solo existen por grupo (natural, antrópico, otros): los números son del grupo de la cobertura elegida, y la página lo avisa cuando ocurre.</li></ul>
+  <h2>Qué es un "origen"</h2>
+  <p>Cada <b>evento de fuego</b> viene del producto de trayectoria: focos de calor agrupados en el espacio y el tiempo (ST-DBSCAN) y cruzados con las cicatrices mensuales. Dentro de cada evento, el tiempo relativo de propagación (R) va de 0 (inicio) a 1 (fin). La "Ventana de origen" define cuánto del comienzo cuenta como origen:</p>
+  <ul><li><b>Solo el inicio (0%)</b>, el valor por defecto (R = 0): los píxeles donde empezó el evento (<code>fire_origin_point = 1</code>).</li>
+  <li><b>Primeros 10% del evento</b> (R ≤ 0,1): la zona quemada al comienzo (<code>fire_origin_zone = 1</code>), más ancha que el inicio.</li></ul>
+  <p>Los años disponibles pueden diferir entre ventanas mientras el procesamiento no termina; la franja superior dice qué años hay en cada una.</p>
+  <h2>Qué cuentan los números</h2>
+  <ul><li><b>1 evento de fuego = 1 foco de origen</b> (Pará y Brasil, misma regla). Cada evento (<code>fire_cluster_id</code>) se cuenta una vez, en el primer mes en que aparece. Toma la cobertura, tenencia y municipio más frecuentes entre sus píxeles de origen ese mes, y el hexágono más cercano al promedio de esos píxeles. Un evento en el límite entre estados queda con el estado de más píxeles de origen. Sin esta regla, 38% de las filas de Pará (2019–2026) repetirían un evento ya contado.</li>
+  <li><b>Períodos:</b> Brasil completo de jul/2024 a oct/2026 (un evento dura como máximo 6 meses en los datos, así que el primer mes solo es confiable 6 meses después del inicio de la serie completa); meses anteriores en procesamiento. Pará desde 2019; los eventos anteriores a ene/2019 aparecen en ene/2019. La 2ª y la 3ª clase de cada evento están en los archivos de trabajo, pero no en esta página.</li>
+  <li>Las áreas quemadas sin trayectoria estimada no tienen origen y quedan fuera.</li></ul>
+  <h2>Conteo y área</h2>
+  <p>Todos los números son <b>conteos</b>: focos de calor (detecciones del satélite) y focos de origen (puntos de inicio de eventos de fuego). Ninguno es área. La única área citada es la del hexágono (41,65 km²), el tamaño de la celda, no lo que quemó. El área quemada (ha) no está en esta página.</p>
+  <h2>Gráficos</h2>
+  <p>Cada pestaña sigue el mismo orden: números por mes o año (con el promedio y otros años para comparar), natural / antrópico / otros (anillo doble, dona o barras 100%), cobertura y tenencia (ranking, dona, por mes o por año), el flujo cobertura → tenencia (Sankey y barras 100%), rankings de estados y municipios y la tabla. Natural = clases 1 a 4 de la leyenda 1.1; antrópico = 5 a 9; otros = el resto. El promedio punteado es el promedio del mismo mes en todos los años disponibles.</p>
+  <h2>Grilla hexagonal y Fishnet</h2>
+  <p>Hexágonos de 10 km (<code>sul_america_hex_grid_010km</code>, unos 41,6 km² y 6,9 km entre lados opuestos), seleccionados en cada estado. Los píxeles de origen fuera del estado, en hexágonos de borde, quedan fuera. En la pestaña Fishnet, "vs año anterior" compara con el mismo período del año anterior y "vs promedio" compara con el promedio del mismo período en todos los años anteriores disponibles.</p>
+  <h2>Categorías de tenencia (7 clases)</h2>
+  <p>Asentamiento, Tierra Indígena, Unidad de Conservación, FPND (bosques públicos no destinados), otras tierras públicas, inmuebles rurales y otros. Donde las categorías se superponen, vale el orden de prioridad de la base de tenencia. En los focos de calor, la columna <code>fundiaria_n2</code> del archivo se liga a las 7 clases así: Assentamento → 1; Terra Indígena → 2; UCs → 3; FPND → 4; Terras Públicas, Quilombos y Área militar → 5; Imóveis SIGEF → 6; Imóveis CAR, Sem Informação y Outros → 7. La base de los focos de calor incluye CAR y la de los focos de origen no, y las prioridades de superposición pueden diferir, así que las categorías de las dos pestañas son parecidas pero no idénticas.</p>
+  ${inputsHTML()}
+  <p>Meses disponibles: focos de calor de 2003 a ${hl}; focos de origen de ${fd} a ${lastd} · generado el ${mt.generated}.</p>
+  <h2>Limitaciones</h2>
+  <ul><li>Los focos de calor vienen de un solo satélite, y el mapa de cobertura de los focos de calor puede diferir del usado en los focos de origen.</li>
+  <li>Producto de origen en versión 1: los parámetros de ST-DBSCAN y de la clasificación aún pueden cambiar.</li>
+  <li>Un evento cuenta donde están sus píxeles de origen, no donde quemó más.</li>
+  <li>La trayectoria solo existe desde 2019, así que el promedio histórico de los focos de origen cubre 2019 en adelante (y el de Brasil completo, desde jul/2024).</li>
+  <li>Los números de la pestaña Focos de calor se verificaron contra el archivo mensual original con varios filtros (total, cobertura, tenencia, grupos, flujos, meses, años, estados y municipios), sin diferencias.</li></ul>`};
+  document.getElementById('about').innerHTML=A[LANG]||A.pt;
 }
 
 // ---------------------------------------------------------------- boot
