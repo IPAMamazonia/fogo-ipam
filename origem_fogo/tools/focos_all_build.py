@@ -3,9 +3,9 @@
     python tools/focos_all_build.py <csv-mensal-contagem-focos_de_calor_sat_ref-2003a2026.csv> app/data/focos
 
 Writes
-  uf.json        {"meta": {...}, "rows": [[uf, year, month, dim, cls, n], ...]}   dim 0 = land cover 1.1, 1 = land tenure
-  y_<YYYY>.json  {"mu": [[muni, month, dim, cls, n], ...], "x": [[uf, month, lulc, tenure, n], ...]}
-Class codes are the page's (same mapping as tools/focos_build.py).
+  uf.json        {"meta": {...}, "rows": [[uf, year, month, lulc, tenure, n], ...]}   cover x tenure at the same point, so any filter combination is exact
+  y_<YYYY>.json  {"mu": [[muni, month, lulc, tenure, n], ...]}
+Class codes are the page's.
 """
 import json, os, sys, datetime as dt
 import pandas as pd
@@ -28,11 +28,9 @@ def agg(keys):
     g = df.groupby(keys).no_focos.sum().round().astype(int).reset_index()
     return g[g.no_focos > 0]
 
-rows = []
-for d, col in ((0, 'l'), (1, 't')):
-    g = agg(['uf', 'ano', 'mes', col])
-    assert int(g.no_focos.sum()) == total
-    rows += [[r.uf, int(r.ano), int(r.mes), d, int(getattr(r, col)), int(r.no_focos)] for r in g.itertuples()]
+g = agg(['uf', 'ano', 'mes', 'l', 't'])
+assert int(g.no_focos.sum()) == total
+rows = [[r.uf, int(r.ano), int(r.mes), int(r.l), int(r.t), int(r.no_focos)] for r in g.itertuples()]
 ym = sorted({(int(a), int(m)) for a, m in df[['ano', 'mes']].drop_duplicates().values})
 meta = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'source': os.path.basename(src), 'satellite': 'AQUA_M-T',
         'months': [f'{a}_{m:02d}' for a, m in ym], 'total': total}
@@ -40,12 +38,9 @@ json.dump({'meta': meta, 'rows': rows}, open(f'{out}/uf.json', 'w', encoding='ut
 print('uf.json', len(rows), os.path.getsize(f'{out}/uf.json') // 1024, 'kB')
 
 for y in sorted(df.ano.unique()):
-    s = df[df.ano == y]; mu = []
-    for d, col in ((0, 'l'), (1, 't')):
-        g = s.groupby(['cod_municipio', 'mes', col]).no_focos.sum().round().astype(int).reset_index(); g = g[g.no_focos > 0]
-        mu += [[int(r.cod_municipio), int(r.mes), d, int(getattr(r, col)), int(r.no_focos)] for r in g.itertuples()]
-    x = s.groupby(['uf', 'mes', 'l', 't']).no_focos.sum().round().astype(int).reset_index(); x = x[x.no_focos > 0]
-    x = [[r.uf, int(r.mes), int(r.l), int(r.t), int(r.no_focos)] for r in x.itertuples()]
+    s = df[df.ano == y]
+    g = s.groupby(['cod_municipio', 'mes', 'l', 't']).no_focos.sum().round().astype(int).reset_index(); g = g[g.no_focos > 0]
+    mu = [[int(r.cod_municipio), int(r.mes), int(r.l), int(r.t), int(r.no_focos)] for r in g.itertuples()]
     p = f'{out}/y_{y}.json'
-    json.dump({'mu': mu, 'x': x}, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
-    print(p, len(mu), len(x), os.path.getsize(p) // 1024, 'kB')
+    json.dump({'mu': mu}, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
+    print(p, len(mu), os.path.getsize(p) // 1024, 'kB')
