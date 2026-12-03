@@ -317,7 +317,7 @@ const valLbl={id:'valLbl',afterDatasetsDraw(ch){const md=ch.options.plugins.valL
 Chart.register(pctLbl,segLbl,endLbl,stkLbl,valLbl);
 function isLight(hex){const h=hex.replace('#','');const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);return 0.299*r+0.587*g+0.114*b>0.62;}
 const GROUP_COLORS={'Floresta':'#1F8D49','Pastagem e Mosaico':'#D6A400','Outras classes':'#8A8A8A'};
-const SEQ=['#FDE0D6','#FBB4A0','#F6826A','#E94030','#B42A1C','#7A1A10'];
+const SEQ=['#FB9C7D','#F5714F','#E8442D','#C42418','#961510','#600806'];
 const SEQ_BINS=[1,2,4,7,11,21];            // lower bounds
 const DIV_NEG=['#2166AC','#67A9CF','#C6DBEF'],DIV_ZERO='#E3E3E3',DIV_POS=['#FCCFBD','#EF8A62','#B2182B'];
 const DIV_BINS=[1,3,6];                     // |delta| lower bounds
@@ -1168,7 +1168,7 @@ const FishnetLayer=L.GridLayer.extend({
   createTile(coords){const sz=this.getTileSize(),c=document.createElement('canvas');c.width=sz.x;c.height=sz.y;
     const ctx=c.getContext('2d'),k=sz.x*Math.pow(2,coords.z)/(2*HALF),ox=coords.x*sz.x,oy=coords.y*sz.y,cm=this.options.cm;
     for(const v of this.options.list){
-      if(v.hex){const r=Math.max(1.5,cm/Math.sqrt(3)*k),cx=(v.mx+HALF)*k-ox,cy=(HALF-v.my)*k-oy;
+      if(v.hex){const r=Math.max(2.2,cm/Math.sqrt(3)*k),cx=(v.mx+HALF)*k-ox,cy=(HALF-v.my)*k-oy;
         if(cx+r<0||cy+r<0||cx-r>sz.x||cy-r>sz.y)continue;ctx.fillStyle=v.col;ctx.beginPath();
         for(let i=0;i<6;i++){const a=Math.PI/180*(60*i+30);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();continue;}
       const x=(v.ix*cm+HALF)*k-ox,yy=(HALF-(v.iy+1)*cm)*k-oy,w=Math.max(2,cm*k);
@@ -1308,7 +1308,7 @@ function drawM(){
   const inflNow=monthsAll.filter(mo=>!relMonth(y,mo));
   // scale + note
   const sc=document.getElementById('m-scale');
-  if(mode==='n'){sc.innerHTML=`<b style="margin-right:8px">${t('sc_n',{km:(FN.cell_m/1000).toLocaleString(LANG==='en'?'en-US':'pt-BR')})}</b>`+SEQ.map((c,i)=>{const a=SEQ_BINS[i],b=SEQ_BINS[i+1];return`<span style="background:${c};color:${i>2?'#fff':'#1F1F1F'}">${b?(b-1===a?a:a+'–'+(b-1)):'≥'+a}</span>`;}).join('');}
+  if(mode==='n'){sc.innerHTML=`<b style="margin-right:8px">${t('sc_n',{km:(FN.cell_m/1000).toLocaleString(LANG==='en'?'en-US':'pt-BR')})}</b>`+SEQ.map((c,i)=>{const a=SEQ_BINS[i],b=SEQ_BINS[i+1];return`<span style="background:${c};color:${i>1?'#fff':'#1F1F1F'}">${b?(b-1===a?a:a+'–'+(b-1)):'≥'+a}</span>`;}).join('');}
   else{const lab=['6','3–5','1–2'];sc.innerHTML=`<b style="margin-right:8px">${t('sc_d')}</b>`+
     DIV_NEG.map((c,i)=>`<span style="background:${c};color:${i<2?'#fff':'#1F1F1F'}">${i===0?'≤ −6':'−'+lab[i]}</span>`).join('')+
     `<span style="background:${DIV_ZERO}">0</span>`+DIV_POS.map((c,i)=>`<span style="background:${c};color:${i>0?'#fff':'#1F1F1F'}">${i===2?'≥ +6':'+'+lab[2-i]}</span>`).join('');}
