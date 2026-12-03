@@ -118,3 +118,4 @@ Published with GitHub Pages from `origem_fogo/app` (workflow `.github/workflows/
 - **2026-12-16** – Hotspots tab: filter order is now Biome, State, Municipality, Cover, Tenure.
 - **2026-12-17** – PNG download in high resolution: charts are redrawn at 4x pixel density before capture (about 5000 px wide for a full card, capped at 8000 px on the longest side) and restored afterwards.
 - **2026-12-18** – Hotspots PNG: the saved subtitle is now only the period and the selected territory (biome, state, or the chosen municipalities), without the filter explanations shown on screen.
+- **2026-12-19** – PNG download: small arrow inside the PNG button opens a width menu (automatic high resolution, 1000/1600/2400/3200/4800 px or a custom width up to 8000 px). Choosing an option downloads right away; the choice is remembered and used by later clicks on PNG.
