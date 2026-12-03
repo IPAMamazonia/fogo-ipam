@@ -96,13 +96,6 @@ tr:hover td{background:#FDF1EF}
 .dl button{font:600 11px Montserrat,sans-serif;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
 .dl button:hover{color:var(--ink);border-color:#BDBDBD}.dl button[disabled]{opacity:.5;cursor:wait}
 .card h2,.card>.sub{padding-right:110px}
-/* ---- Destaques (bulletin-style sheets) */
-.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden;position:relative}
-.sheet>.dl{position:absolute;top:14px;right:16px}
-.sheet-h{display:flex;align-items:center;gap:14px;padding:12px 150px 12px 20px;border-bottom:3px solid var(--red)}
-.sheet-h img{height:34px}.sheet-h .tag{font-weight:800;color:var(--red);letter-spacing:.5px;border-left:1px solid var(--line);padding-left:14px}
-.sheet-h .when{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:.4px;text-transform:uppercase}
-.sheet-b{padding:16px 20px 8px}
 .kicker{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.6px;text-transform:uppercase}
 .headline{font-size:21px;font-weight:800;margin:3px 0 16px;line-height:1.25}
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -125,10 +118,6 @@ tr:hover td{background:#FDF1EF}
 .tlist td{padding:5px 6px;border-bottom:1px solid var(--line)}.tlist td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tlist td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .tlist thead td{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
-.pdfbtn{margin-left:auto;align-self:end}
-@media print{.top,.filters,.demo,footer,.dl,.pdfbtn,section.tab:not(#tab-d){display:none!important}
-  section#tab-d{display:block!important}body,html{background:#fff}main{padding:0;max-width:none}
-  .sheet{break-after:page;border:0;border-radius:0;margin:0}}
 .mapbox .m{height:380px;background:#EEF0F0}
 .scale{display:flex;align-items:center;gap:0;font-size:11px;margin:4px 0}
 .scale span{display:inline-block;padding:3px 7px;min-width:44px;text-align:center}
@@ -154,6 +143,7 @@ select.clssel{min-width:210px;max-width:280px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:12px;padding:2px 8px;font:600 11px Montserrat,sans-serif;color:var(--muted);cursor:pointer}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}.chip.auto{margin-left:6px}
 .grid2.one{grid-template-columns:1fr}
+[hidden]{display:none!important}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 </style>
 </head>
@@ -176,7 +166,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <!-- ================= Focos de calor (todos) ================= -->
 <section class="tab on" id="tab-h">
   <div class="filters">
-    <label><span data-t="f_terr">Território</span><select id="h-terr"></select></label>
+    <label><span data-t="f_uf">Estado</span><select id="h-terr"></select></label>
+    <label><span data-t="f_mun">Município</span><select id="h-mu" class="clssel"></select></label>
     <label><span data-t="f_cov">Cobertura</span><select id="h-lc" class="clssel"></select></label>
     <label><span data-t="f_tenf">Fundiário</span><select id="h-tc" class="clssel"></select></label>
     <div class="rngbox"><span class="rl"><span data-t="f_yrs">Anos</span> <b id="h-yr-v"></b></span><div class="dual" id="h-yr"></div></div>
@@ -195,7 +186,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <div class="card" id="h-ru-card"><h2 id="h-ru-t"></h2><div class="sub" id="h-ru-s"></div><div class="hbars" id="h-ru"></div></div>
     <div class="card" id="h-rm-card"><h2 id="h-rm-t"></h2><div class="sub" id="h-rm-s"></div><div class="hbars" id="h-rm"></div></div>
   </div>
-  <div class="card">
+  <div class="card" id="h-tbl-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><h2 id="h-tbl-t"></h2><div class="sub" id="h-tbl-s"></div></div>
       <button class="btn" id="h-csv" data-t="csv">Baixar CSV</button>
@@ -210,19 +201,20 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <label><span data-t="f_area">Área</span><div class="seg areaseg"><button data-v="br" class="on" data-t="brasil">Brasil</button><button data-v="pa" data-t="area_pa">Pará</button></div></label>
     <div class="winbox"><span class="wl" data-t="f_cut">Janela de origem</span><div class="seg winseg"><button data-v="r0" class="on" data-t="w_r0">Só o início (0%)</button><button data-v="r01" data-t="w_r01">Primeiros 10% do evento de fogo</button></div>
       <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><small data-t="w_help">Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</small></div>
-    <label><span data-t="f_dim">Recorte</span><select id="q-cls" class="clssel"></select></label>
     <label><span data-t="f_terr">Território</span><select id="q-terr"></select></label>
-    <label><span data-t="f_year">Ano</span><select id="q-year"></select></label>
-    <label><span data-t="f_from">De</span><select id="q-from"></select></label>
-    <label><span data-t="f_to">Até</span><select id="q-to"></select></label>
+    <label><span data-t="f_cov">Cobertura</span><select id="q-lc" class="clssel"></select></label>
+    <label><span data-t="f_tenf">Fundiário</span><select id="q-tc" class="clssel"></select></label>
+    <div class="rngbox"><span class="rl"><span data-t="f_yrs">Anos</span> <b id="q-yr-v"></b></span><div class="dual" id="q-yr"></div></div>
+    <div class="rngbox"><span class="rl"><span data-t="f_mos">Meses</span> <b id="q-mo-v"></b></span><div class="dual" id="q-mo"></div></div>
   </div>
   <div class="desc"><b data-t="desc_t">Descrição do produto</b><span data-t="desc">x</span><br><span data-t="desc2">x</span></div>
   <div class="kpis" id="q-kpis"></div>
   <div class="card" id="q-mix-card"><h2 id="q-mix-t"></h2><div class="sub" id="q-mix-s"></div><div id="q-mix"></div></div>
-  <div class="grid2">
+  <div class="grid2" id="q-g2">
     <div class="card" id="q-c0-card"><h2 id="q-c0-t"></h2><div class="sub" id="q-c0-s"></div><div class="ctype" data-for="q"></div><div id="q-c0"></div></div>
-    <div class="card"><h2 id="q-c3-t"></h2><div class="sub" id="q-c3-s"></div><div class="hbars" id="q-c3"></div></div>
+    <div class="card" id="q-c0b-card"><h2 id="qb-c0-t"></h2><div class="sub" id="qb-c0-s"></div><div class="ctype" data-for="qb"></div><div id="qb-c0"></div></div>
   </div>
+  <div class="card" id="q-c3-card"><h2 id="q-c3-t"></h2><div class="sub" id="q-c3-s"></div><div class="hbars" id="q-c3"></div></div>
   <div class="card" id="q-y-card"><h2 id="q-y-t"></h2><div class="sub" id="q-y-s"></div><div class="chart"><canvas id="q-y"></canvas></div></div>
   <div class="card" id="q-c4-card"><h2 id="q-c4-t"></h2><div class="sub" id="q-c4-s"></div><div class="chart"><canvas id="q-c4"></canvas></div></div>
   <div class="card" id="x-card"><h2 id="x-t"></h2><div class="sub" id="x-s"></div><div id="x-sankey"></div>
@@ -232,27 +224,13 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <div class="card" id="q-c1-card"><h2 id="q-c1-t"></h2><div class="sub" id="q-c1-s"></div><div class="legend" id="q-leg1"></div><div class="chart"><canvas id="q-c1"></canvas></div></div>
     <div class="card" id="q-c2-card"><h2 id="q-c2-t"></h2><div class="sub" id="q-c2-s"></div><div class="legend" id="q-leg2"></div><div class="chart"><canvas id="q-c2"></canvas></div></div>
   </div>
-  <div class="card">
+  <div class="card" id="q-tbl-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><h2 id="q-tbl-t"></h2><div class="sub" id="q-tbl-s"></div></div>
       <button class="btn" id="q-csv" data-t="csv">Baixar CSV</button>
     </div>
     <div class="tbl"><table id="q-tbl"></table></div>
   </div>
-</section>
-
-<!-- ================= Destaques ================= -->
-<section class="tab" id="tab-d">
-  <div class="filters">
-    <label><span data-t="f_area">Área</span><div class="seg areaseg"><button data-v="br" class="on" data-t="brasil">Brasil</button><button data-v="pa" data-t="area_pa">Pará</button></div></label>
-    <div class="winbox"><span class="wl" data-t="f_cut">Janela de origem</span><div class="seg winseg"><button data-v="r0" class="on" data-t="w_r0">Só o início (0%)</button><button data-v="r01" data-t="w_r01">Primeiros 10% do evento de fogo</button></div>
-      <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><small data-t="w_help">Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</small></div>
-    <label><span data-t="f_terr">Território</span><select id="d-terr"></select></label>
-    <label><span data-t="f_year">Ano</span><select id="d-year"></select></label>
-    <label><span data-t="f_month">Mês</span><select id="d-month"></select></label>
-    <button class="btn pdfbtn" id="d-pdf" data-t="pdf">Exportar PDF</button>
-  </div>
-  <div id="sheets"></div>
 </section>
 
 <!-- ================= Mapas ================= -->
@@ -264,8 +242,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <label><span data-t="f_dim">Recorte</span><select id="m-cls" class="clssel"></select></label>
     <label><span data-t="f_uf">Estado</span><select id="m-uf"></select></label>
     <label><span data-t="f_year">Ano</span><select id="m-year"></select></label>
-    <label><span data-t="f_from">De</span><select id="m-from"></select></label>
-    <label><span data-t="f_to">Até</span><select id="m-to"></select></label>
+    <div class="rngbox"><span class="rl"><span data-t="f_mos">Meses</span> <b id="m-mo-v"></b></span><div class="dual" id="m-mo"></div></div>
     <label><span data-t="f_show">Mostrar</span>
       <div class="seg" id="m-mode"><button data-v="n" class="on" data-t="mode_n">Nº de eventos de fogo</button><button data-v="p" data-t="mode_p">vs ano anterior</button><button data-v="a" data-t="mode_a">vs média</button></div></label>
     <label id="m-ten-wrap" hidden><span data-t="f_ten">Camada fundiária</span><select id="m-ten"><option value="0" data-t="off">Desligada</option><option value="1" data-t="on">Ligada</option></select></label>
@@ -417,6 +394,9 @@ es:{un_h:'número de focos de calor: detecciones del satélite de referencia, no
  flt:'Filtro: {c}',flt_grp:'Filtro: {c} (el flujo muestra su grupo, {g})',w_r01:'Primer 10% del evento de fuego'}};
 const T3={pt:{f_cov:"Cobertura",f_tenf:"Fundiário",f_yrs:"Anos",f_mos:"Meses",all_cov:"Todas as coberturas",all_ten:"Todas as categorias",hn_m_t:"Focos de calor por mês",hn_y_t:"Focos de calor por ano",hn_m_s:"Barras: os anos escolhidos abaixo. Linha tracejada: média dos anos anteriores a {y}.",hn_y_s:"Meses {p}. Anos do filtro em vermelho. Linha tracejada: média dos anos anteriores a {y0}.",v_m:"Por mês",v_y:"Por ano",chips_t:"Anos no gráfico:",chips_auto:"Automático",k_prevp:"vs período anterior {a}",k_meanp:"vs média {a}–{b}",k_main:"Principais cobertura e fundiário",hg_t:"Natural, antrópico e outros",hg_s:"Cobertura 1.1 agrupada: natural (classes 1–4), antrópico (5–9) e outros. {p} · {y}.",ct_ring:"Anel duplo",hl_t:"Por uso e cobertura (legenda 1.1)",hl_s:"{p} · {y}. Considera o território e o filtro fundiário; a cobertura escolhida fica em destaque.",ht_t:"Por categoria fundiária",ht_s:"{p} · {y}. Considera o território e o filtro de cobertura; a categoria escolhida fica em destaque.",ct_pm:"Por mês",ct_py:"Por ano",ax_grp:"Grupo de cobertura",ax_pct:"% dos focos do grupo",x_100:"Categoria fundiária dentro de cada grupo de cobertura (100%)",hx_t:"De que cobertura para qual categoria fundiária · {p} · {y}",hr_uf:"Estados com mais focos de calor",hr_mu:"Municípios com mais focos de calor",hr_s:"{p} · {y}",hr_many:"Escolha no máximo 6 anos no filtro para ver os municípios."},en:{f_cov:"Land cover",f_tenf:"Land tenure",f_yrs:"Years",f_mos:"Months",all_cov:"All land covers",all_ten:"All categories",hn_m_t:"Hotspots by month",hn_y_t:"Hotspots by year",hn_m_s:"Bars: the years chosen below. Dashed line: mean of the years before {y}.",hn_y_s:"Months {p}. Filter years in red. Dashed line: mean of the years before {y0}.",v_m:"By month",v_y:"By year",chips_t:"Years in the chart:",chips_auto:"Automatic",k_prevp:"vs previous period {a}",k_meanp:"vs mean {a}–{b}",k_main:"Main land cover and tenure",hg_t:"Natural, anthropic and other",hg_s:"Grouped land cover 1.1: natural (classes 1–4), anthropic (5–9) and other. {p} · {y}.",ct_ring:"Double ring",hl_t:"By land use and cover (legend 1.1)",hl_s:"{p} · {y}. Uses the territory and the tenure filter; the chosen cover is highlighted.",ht_t:"By land-tenure category",ht_s:"{p} · {y}. Uses the territory and the cover filter; the chosen category is highlighted.",ct_pm:"By month",ct_py:"By year",ax_grp:"Land-cover group",ax_pct:"% of the group hotspots",x_100:"Land tenure within each land-cover group (100%)",hx_t:"From which cover to which land tenure · {p} · {y}",hr_uf:"States with most hotspots",hr_mu:"Municipalities with most hotspots",hr_s:"{p} · {y}",hr_many:"Choose at most 6 years in the filter to see municipalities."},es:{f_cov:"Cobertura",f_tenf:"Tenencia",f_yrs:"Años",f_mos:"Meses",all_cov:"Todas las coberturas",all_ten:"Todas las categorías",hn_m_t:"Focos de calor por mes",hn_y_t:"Focos de calor por año",hn_m_s:"Barras: los años elegidos abajo. Línea discontinua: promedio de los años anteriores a {y}.",hn_y_s:"Meses {p}. Años del filtro en rojo. Línea discontinua: promedio de los años anteriores a {y0}.",v_m:"Por mes",v_y:"Por año",chips_t:"Años en el gráfico:",chips_auto:"Automático",k_prevp:"vs período anterior {a}",k_meanp:"vs promedio {a}–{b}",k_main:"Cobertura y tenencia principales",hg_t:"Natural, antrópico y otros",hg_s:"Cobertura 1.1 agrupada: natural (clases 1–4), antrópico (5–9) y otros. {p} · {y}.",ct_ring:"Anillo doble",hl_t:"Por uso y cobertura (leyenda 1.1)",hl_s:"{p} · {y}. Considera el territorio y el filtro de tenencia; la cobertura elegida queda resaltada.",ht_t:"Por categoría de tenencia",ht_s:"{p} · {y}. Considera el territorio y el filtro de cobertura; la categoría elegida queda resaltada.",ct_pm:"Por mes",ct_py:"Por año",ax_grp:"Grupo de cobertura",ax_pct:"% de los focos del grupo",x_100:"Tenencia dentro de cada grupo de cobertura (100%)",hx_t:"De qué cobertura a qué tenencia · {p} · {y}",hr_uf:"Estados con más focos de calor",hr_mu:"Municipios con más focos de calor",hr_s:"{p} · {y}",hr_many:"Elija como máximo 6 años en el filtro para ver los municipios."}};
 for(const l in T2)Object.assign(T[l],T2[l],T3[l]);
+Object.assign(T.pt,{f_mun:'Município',all_mun:'Todos os municípios',both_note:'Cobertura × fundiário juntos só existem por grupo (natural, antrópico, outros): os números são do grupo da cobertura escolhida, não só da classe.'});
+Object.assign(T.en,{f_mun:'Municipality',all_mun:'All municipalities',both_note:'Land cover × land tenure together only exist by group (natural, anthropic, other): the numbers are for the group of the chosen cover, not only the class.'});
+Object.assign(T.es,{f_mun:'Municipio',all_mun:'Todos los municipios',both_note:'Cobertura × tenencia juntas solo existen por grupo (natural, antrópico, otros): los números son del grupo de la cobertura elegida, no solo de la clase.'});
 const isBR=()=>{try{return D&&D.meta&&D.meta.unit?D.meta.unit==='origin':CUT==='br';}catch(e){return CUT==='br';}};
 const t=(k,v={})=>((isBR()&&T_BR[LANG][k])||T[LANG][k]||T.pt[k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const fmt=n=>Math.round(n).toLocaleString(LANG==='en'?'en-US':'pt-BR');
@@ -424,10 +404,9 @@ const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
 // ---------------------------------------------------------------- state
 let D=null,FN=null;
-const S={d:{terr:null,year:null,month:null},q:{dim:'l',cls:null,terr:'BR',year:null,period:'1-12'},m:{uf:null,dim:'l',grp:'g',cls:null,year:null,period:'10-11',mode:'n',ten:'0'},
-  h:{terr:'BR',lc:null,tc:null,y0:null,y1:null,m0:1,m1:12,gran:'m',cy:null}};
-// Destaques has no button any more but still opens with #destaques (bulletin / PDF)
-let tab={'#mapas':'m','#metodo':'a','#destaques':'d','#origens':'q','#focos':'h'}[location.hash]||'h';
+const S={q:{dim:'l',cls:null,lc:null,tc:null,both:false,terr:'BR',year:null,y0:null,period:'1-12'},m:{uf:null,dim:'l',grp:'g',cls:null,year:null,period:'10-11',mode:'n',ten:'0'},
+  h:{terr:'BR',mu:null,lc:null,tc:null,y0:null,y1:null,m0:1,m1:12,gran:'m',cy:null}};
+let tab={'#mapas':'m','#metodo':'a','#origens':'q','#focos':'h'}[location.hash]||'h';
 // class filter: one select for land cover and land tenure; value 'l' | 'l:5' | 't' | 't:3' (maps also 'lg' = grouped cover)
 function clsOpts(sel,st,classesOf,grouped){
   const o=(v,l)=>`<option value="${v}">${l}</option>`,N=d=>classNames(d);
@@ -438,7 +417,17 @@ function clsOpts(sel,st,classesOf,grouped){
 function clsRead(sel,st){const v=sel.value;if(v==='lg'){st.dim='l';st.grp='g';st.cls=null;return;}const[d,c]=v.split(':');st.dim=d;st.grp='c';st.cls=c==null?null:+c;}
 const clsLabel=st=>st.cls==null?'':classNames(st.dim)[st.cls];
 // chart type of the "by class" cards
-const CT={h:'rank',q:'rank'},CTC={};
+const CT={h:'rank',q:'rank',qb:'rank'},CTC={};
+// the two filters of the origin tabs: only a cover class, only a tenure class, or both (then by cover group x tenure, from cross.json)
+function qSync(){const q=S.q;q.both=q.lc!=null&&q.tc!=null;q.dim=(q.tc!=null&&q.lc==null)?'t':'l';q.cls=q.dim==='t'?q.tc:q.lc;}
+const QBI={};let QB_KEY='';
+async function loadQB(){const q=S.q,key=CUT+'|'+q.lc+'|'+q.tc;if(QB_KEY===key)return;
+  if(!XC[CUT])XC[CUT]=await (await fetch(`data/${CUT}/cross.json`)).json();
+  for(const k in QBI)delete QBI[k];const g=GRP_OF(q.lc);
+  for(const[uf,yy,m,gg,kk,n] of XC[CUT]){if(gg!==g||+kk!==q.tc)continue;for(const u of [uf,'BR']){const k=`${u}|${yy}|${m}`;QBI[k]=(QBI[k]||0)+n;}}
+  QB_KEY=key;}
+function qsum(terr,v,ms,dim){const q=S.q;if(!q.both)return sumUF(terr,v,ms,dim);let s=0;for(const m of ms)s+=QBI[`${terr}|${v}|${m}`]||0;return{[q.lc]:s};}
+const sumR=(terr,a,b,ms,d)=>{const o={};for(let v=a;v<=b;v++){const r=qsum(terr,v,ms,d);for(const c in r)o[c]=(o[c]||0)+r[c];}return o;};
 function classChart(pfx,items,n,unit,onChange){
   const box=document.querySelector(`.ctype[data-for="${pfx}"]`);
   box.innerHTML=`<div class="seg">${['rank','bar','donut'].map(k=>`<button data-v="${k}" class="${CT[pfx]===k?'on':''}">${t('ct_'+k)}</button>`).join('')}</div>`;
@@ -505,15 +494,15 @@ function applyLang(){if(D)drawWindow();document.querySelectorAll('[data-t]').for
 const XC={},XD={};let X_RUN=0;
 const GRP_OF=c=>[1,2,3,4].includes(+c)?'n':[5,6,7,8,9].includes(+c)?'a':'o';
 // keep only the flows of the selected class: a tenure class keeps its column; a cover class keeps its group (flows are by group)
-function flowFilter(st){if(st.cls==null)return()=>true;return st.dim==='t'?(g,k)=>+k===st.cls:(g,k)=>g===GRP_OF(st.cls);}
-function flowNote(st){if(st.cls==null)return'';const GN={n:t('d_nat'),a:t('d_ant'),o:t('d_oth')};
+function flowFilter(st){if(st.both)return(g,k)=>g===GRP_OF(st.lc)&&+k===st.tc;if(st.cls==null)return()=>true;return st.dim==='t'?(g,k)=>+k===st.cls:(g,k)=>g===GRP_OF(st.cls);}
+function flowNote(st){if(st.both)return t('both_note').replace(/\.$/,'');if(st.cls==null)return'';const GN={n:t('d_nat'),a:t('d_ant'),o:t('d_oth')};
   return st.dim==='t'?t('flt',{c:clsLabel(st)}):t('flt_grp',{c:clsLabel(st),g:GN[GRP_OF(st.cls)]});}
-async function renderX(terr,y,months,pl){
+async function renderX(terr,y0,y1,months,pl,yl){
   const run=++X_RUN,cut=CUT;if(!XC[cut])XC[cut]=await (await fetch(`data/${cut}/cross.json`)).json();if(run!==X_RUN||cut!==CUT)return;
   const f={},keep=flowFilter(S.q);let T0=0;
-  for(const[uf,yy,m,g,k,n] of XC[cut]){if(yy!==y||!months.includes(m)||(terr!=='BR'&&uf!==terr)||!keep(g,k))continue;f[g+k]=(f[g+k]||0)+n;T0+=n;}
+  for(const[uf,yy,m,g,k,n] of XC[cut]){if(yy<y0||yy>y1||!months.includes(m)||(terr!=='BR'&&uf!==terr)||!keep(g,k))continue;f[g+k]=(f[g+k]||0)+n;T0+=n;}
   const u=t(isBR()?'u_org':'u_fire');
-  drawFlows('x',f,T0,t('x_t',{p:pl,y}),t('x_s')+(S.q.cls!=null?' '+flowNote(S.q)+'.':''),u,fname(...baseQ(),'cobertura-x-fundiario'));
+  drawFlows('x',f,T0,t('x_t',{p:pl,y:yl}),t('x_s')+(S.q.cls!=null?' '+flowNote(S.q)+'.':''),u,fname(...baseQ(),'cobertura-x-fundiario'));
 }
 // Sankey (cover group -> land tenure) + 100% stacked bars + top-10 table, ids <pfx>-t, -s, -sankey, -d1, -d2, -tb, card <pfx>-card
 function drawFlows(pfx,f,T0,title,sub,u,file){
@@ -542,7 +531,7 @@ const EXP={};   // id -> () => ({file, rows})
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='number'?String(v):`"${String(v).replace(/"/g,'""')}"`)).join(',')).join('\r\n');}
 function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
-function baseQ(){const q=S.q;return [q.terr,q.dim==='l'?'cobertura':'fundiario',q.year,periodSlug(q.period)];}
+function baseQ(){const q=S.q;return [q.terr,q.both?'cobertura-x-fundiario':q.dim==='l'?'cobertura':'fundiario',(q.y0&&+q.y0<+q.year?q.y0+'-':'')+q.year,periodSlug(q.period)];}
 function baseM(){const m=S.m;return [m.uf,m.dim==='l'?(m.grp==='g'?'cobertura-grupos':'cobertura'):'fundiario',m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
 async function savePNG(el,file){
   const c=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,logging:false,
@@ -559,70 +548,77 @@ function addDL(host,id,target,where){
   return d;
 }
 function monthOptions(){return MONTHS_FULL[LANG].map((m,i)=>[String(i+1),m]);}
-function rangeSelects(pre,obj,render){const f=document.getElementById(pre+'-from'),to=document.getElementById(pre+'-to');
-  const[a,b]=periodAB(obj.period);opts(f,monthOptions(),String(a));opts(to,monthOptions(),String(b));
-  f.onchange=()=>{let x=+f.value,y=+to.value;if(x>y){y=x;to.value=String(y);}obj.period=x+'-'+y;render();};
-  to.onchange=()=>{let x=+f.value,y=+to.value;if(y<x){x=y;f.value=String(x);}obj.period=x+'-'+y;render();};}
-// natural / anthropic / other bar (from Destaques) for any {cls:n} of land cover
+// natural / anthropic / other bar for any {cls:n} of land cover
 function mixHTML(l){const g=k=>GRP[k].reduce((a,c)=>a+(l[c]||0),0),L=D.meta.lulc,cs=Object.keys(l).map(Number).filter(c=>l[c]>0).sort((a,b)=>a-b);
   return bar100([{l:t('d_nat'),c:GRP_COL.nat,v:g('nat')},{l:t('d_ant'),c:GRP_COL.ant,v:g('ant')},{l:t('d_oth'),c:GRP_COL.oth,v:g('oth')}])
     +bar100(cs.map(c=>({l:L[c],c:LULC_COLORS[c],v:l[c]})),true)+lg100(cs.map(c=>({l:L[c],c:LULC_COLORS[c],v:l[c]})));}
-function renderQ(){
-  const q=S.q,dim=q.dim,y=+q.year,months=periodMonths(q.period).filter(m=>hasMonth(+q.year,m)),cls=classOrder(dim),names=classNames(dim);
-  const ys=yearsAvail(),pl=months.length?periodLabel(months[0]+'-'+months.at(-1)):periodLabel(q.period);
+async function renderQ(){
+  const q=S.q;qSync();if(q.both)await loadQB();if(tab!=='q')return;
+  const dim=q.dim,ys=yearsAvail(),y=+q.year,y0=Math.max(ys[0],Math.min(+(q.y0??y),y)),nY=y-y0+1,yl=y0===y?String(y):y0+'–'+y,months=periodMonths(q.period).filter(m=>hasMonth(y,m)),cls=classOrder(dim);
+  const names=q.both?{[q.cls]:({n:t('d_nat'),a:t('d_ant'),o:t('d_oth')}[GRP_OF(q.lc)])+' × '+classNames('t')[q.tc]}:classNames(dim);
+  const none=q.lc==null&&q.tc==null;
+  document.getElementById('q-c3-card').hidden=q.both;document.getElementById('q-tbl-card').hidden=q.both;document.getElementById('q-c0-card').hidden=q.both;
+  document.getElementById('q-c0b-card').hidden=!none;document.getElementById('q-g2').classList.toggle('one',!none);document.getElementById('q-g2').hidden=q.both;
+  const pl=months.length?periodLabel(months[0]+'-'+months.at(-1)):periodLabel(q.period);
   const pick=o=>q.cls==null?o:{[q.cls]:o[q.cls]||0},clsF=q.cls==null?cls:[q.cls],uu=t(isBR()?'u_org':'u_fire'),ul=uu.toLowerCase();
-  const sumQ=(terr,v,ms)=>pick(sumUF(terr,v,ms,dim)),place=q.terr==='BR'?t('brasil'):UF_NAMES[q.terr]||q.terr;
+  const sumQ=(terr,v,ms)=>pick(qsum(terr,v,ms,dim)),place=q.terr==='BR'?t('brasil'):UF_NAMES[q.terr]||q.terr;
   // KPIs
-  const all=sumUF(q.terr,y,months,dim),nAll=tot(all),cur=pick(all),n=tot(cur);
-  const prevOk=ys.includes(y-1)&&hasPeriod(y-1,months);const prev=prevOk?tot(sumQ(q.terr,y-1,months)):null;
-  const hist=ys.filter(v=>v<y&&hasPeriod(v,months));const mean=hist.length>1?hist.reduce((a,v)=>a+tot(sumQ(q.terr,v,months)),0)/hist.length:null;
+  const all=sumR(q.terr,y0,y,months,dim),nAll=tot(all),cur=pick(all),n=tot(cur);
+  const py0=y0-nY,py1=y0-1,pyl=py0===py1?String(py0):py0+'–'+py1,pys=ys.filter(v=>v>=py0&&v<=py1),prevOk=py0>=ys[0]&&pys.length===nY&&pys.every(v=>hasPeriod(v,months));const prev=prevOk?tot(pick(sumR(q.terr,py0,py1,months,dim))):null;
+  const hist=ys.filter(v=>v<y0&&hasPeriod(v,months));const mean=hist.length>1?hist.reduce((a,v)=>a+tot(sumQ(q.terr,v,months)),0)/hist.length:null;
   let top=null;for(const c of cls){if(!top||(all[c]||0)>(all[top]||0))top=c;}
   const dpct=(v)=>v==null?'':(()=>{const p=pct(n,v);if(p==null)return'—';const s=p>=0?'+':'';return`<span class="${p>0?'up':'dn'}">${p>0?'▲':'▼'} ${s}${p.toFixed(0)}%</span>`;})();
   const muTot={};for(const code in D.muni_names){if(q.terr!=='BR'&&D.muni_names[code][1]!==q.terr)continue;
-    for(const[m,dd,c,k] of IDX_MU[`${code}|${y}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;muTot[code]=(muTot[code]||0)+k;}}
+    for(let v=y0;v<=y;v++)for(const[m,dd,c,k] of IDX_MU[`${code}|${v}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;muTot[code]=(muTot[code]||0)+k;}}
   const muSorted=Object.entries(muTot).sort((a,b)=>b[1]-a[1]);
-  const other=dim==='l'?'t':'l',curO=sumUF(q.terr,y,months,other);let topO=null;for(const c in curO){if(topO==null||curO[c]>curO[topO])topO=c;}
+  const other=dim==='l'?'t':'l',curO=q.both?{}:sumR(q.terr,y0,y,months,other);let topO=null;for(const c in curO){if(topO==null||curO[c]>curO[topO])topO=c;}
   const swatch=c=>`<i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${c};vertical-align:-1px;margin-right:6px"></i>`;
   const kPrev=prev==null
     ?`<div class="kpi"><div class="l">${t('k_mun')}</div><div class="v">${fmt(muSorted.length)}</div><div class="s">${muSorted[0]?D.muni_names[muSorted[0][0]][0]+' · '+fmt(muSorted[0][1])+' '+t('fires'):''}</div></div>`
-    :`<div class="kpi"><div class="l">${t('k_prev',{y:y-1})}</div><div class="v">${dpct(prev)}</div><div class="s">${fmt(prev)+' '+t('fires')}</div></div>`;
+    :`<div class="kpi"><div class="l">${t('k_prev',{y:pyl})}</div><div class="v">${dpct(prev)}</div><div class="s">${fmt(prev)+' '+t('fires')}</div></div>`;
   const kMean=mean==null
     ?`<div class="kpi"><div class="l">${dim==='l'?t('k_cls2'):t('k_cls1')}</div><div class="v" style="font-size:20px;margin-top:10px">${topO!=null&&q.cls==null?swatch(classColor(other,topO))+classNames(other)[topO]:'—'}</div><div class="s">${topO!=null&&n&&q.cls==null?Math.round(curO[topO]/n*100)+'% · '+fmt(curO[topO])+' '+t('fires'):''}</div></div>`
-    :`<div class="kpi"><div class="l">${t('k_mean',{a:hist[0],b:hist.at(-1)})}</div><div class="v">${dpct(mean)}</div><div class="s">${fmt(mean)+' '+t('fires')}</div></div>`;
+    :`<div class="kpi"><div class="l">${t('k_mean',{a:hist[0],b:hist.at(-1)})}</div><div class="v">${dpct(mean*nY)}</div><div class="s">${fmt(mean)+' '+t('fires')}</div></div>`;
   const kTop=q.cls==null
     ?`<div class="kpi"><div class="l">${t('k_top')}</div><div class="v" style="font-size:20px;margin-top:10px">${swatch(classColor(dim,top))}${names[top]}</div><div class="s">${n?Math.round((cur[top]||0)/n*100)+'% · '+fmt(cur[top]||0)+' '+t('fires'):''}</div></div>`
     :`<div class="kpi"><div class="l">${t('f_dim')}</div><div class="v" style="font-size:20px;margin-top:10px">${swatch(classColor(dim,q.cls))}${names[q.cls]}</div><div class="s">${nAll?Math.round(n/nAll*100):0}% · ${fmt(nAll)} ${t('fires')}</div></div>`;
+  const kBoth=`<div class="kpi"><div class="l">${t('f_cov')} × ${t('f_tenf')}</div><div class="v" style="font-size:16px;margin-top:10px">${names[q.cls]}</div><div class="s">${t('both_note')}</div></div>`;
   document.getElementById('q-kpis').innerHTML=`
-   <div class="kpi"><div class="l">${t('k_fires')} · ${pl} ${y}</div><div class="v">${fmt(n)}</div><div class="s">${place}${q.cls!=null?' · '+names[q.cls]:''}</div></div>
-   ${kTop}${kPrev}${kMean}`;
+   <div class="kpi"><div class="l">${t('k_fires')} · ${pl} ${yl}</div><div class="v">${fmt(n)}</div><div class="s">${place}${q.cls!=null?' · '+names[q.cls]:''}</div></div>
+   ${q.both?kBoth:kTop}${kPrev}${kMean}`;
   // natural x anthropic (cover of all origins; hidden when a class is selected)
   document.getElementById('q-mix-card').hidden=q.cls!=null;
-  if(q.cls==null){document.getElementById('q-mix-t').textContent=t('mix_t',{p:pl,y});document.getElementById('q-mix-s').textContent=t('mix_s',{w:ul});document.getElementById('q-mix').innerHTML=mixHTML(sumUF(q.terr,y,months,'l'));}
+  if(q.cls==null){document.getElementById('q-mix-t').textContent=t('mix_t',{p:pl,y:yl});document.getElementById('q-mix-s').textContent=t('mix_s',{w:ul});document.getElementById('q-mix').innerHTML=mixHTML(sumR(q.terr,y0,y,months,'l'));}
   // by class: ranking / bars / donut
-  document.getElementById('q-c0-t').textContent=t('c0',{p:pl,y});document.getElementById('q-c0-s').textContent=t('c0s');
+  document.getElementById('q-c0-t').textContent=t('c0',{p:pl,y:yl});document.getElementById('q-c0-s').textContent=t('c0s');
   const byCls=cls.map(c=>[c,all[c]||0]).sort((a,b)=>b[1]-a[1]);
   const drawC0=()=>classChart('q',byCls.map(([c,v])=>({l:names[c],c:classColor(dim,c),v,dim:q.cls!=null&&c!==q.cls})),nAll,t('fires'),drawC0);drawC0();
-  document.getElementById('q-c3-t').textContent=t('c3');document.getElementById('q-c3-s').textContent=t('c3s',{p:pl,y})+(q.cls!=null?' · '+names[q.cls]:'');
+  {const ob=dim==='l'?'t':'l',on=classNames(ob),co=sumR(q.terr,y0,y,months,ob),no=tot(co),it=classOrder(ob).map(c=>[c,co[c]||0]).sort((a,b)=>b[1]-a[1]);
+   document.getElementById('qb-c0-t').textContent=t('c0',{p:pl,y:yl})+' · '+t(ob==='l'?'og_l':'og_t');document.getElementById('qb-c0-s').textContent=t('c0s');
+   const drawB=()=>classChart('qb',it.map(([c,v])=>({l:on[c],c:classColor(ob,c),v})),no,t('fires'),drawB);if(none)drawB();}
+  document.getElementById('q-c0-t').textContent=t('c0',{p:pl,y:yl})+(none?' · '+t('og_l'):'');
+  document.getElementById('q-c3-t').textContent=t('c3');document.getElementById('q-c3-s').textContent=t('c3s',{p:pl,y:yl})+(q.cls!=null?' · '+names[q.cls]:'');
   const top10=muSorted.slice(0,10),mx3=Math.max(1,...top10.map(r=>r[1]));
   document.getElementById('q-c3').innerHTML=top10.map(([code,v])=>`<div class="nm">${D.muni_names[code][0]}${q.terr==='BR'?' ('+D.muni_names[code][1]+')':''}</div><div class="tr"><b style="width:${v/mx3*100}%;background:var(--red)"></b></div><div class="vl"><strong>${fmt(v)}</strong></div>`).join('');
-  // by year with the mean of earlier years (from Destaques)
+  // by year with the mean of earlier years
   const yy=ys.filter(v=>months.length&&hasPeriod(v,months)),yv=yy.map(v=>tot(sumQ(q.terr,v,months)));
-  document.getElementById('q-y-t').textContent=t('y_t',{p:pl})+(q.cls!=null?' · '+names[q.cls]:'');document.getElementById('q-y-s').textContent=t('y_s',{y});
-  if(QY)QY.destroy();QY=yearBars(document.getElementById('q-y'),yy,yv,y,mean,ul);document.getElementById('q-y-card').hidden=yy.length<2;
+  document.getElementById('q-y-t').textContent=t('y_t',{p:pl})+(q.cls!=null?' · '+names[q.cls]:'');document.getElementById('q-y-s').textContent=t('y_s',{y:yl});
+  if(QY)QY.destroy();QY=yearBars(document.getElementById('q-y'),yy,yv,[y0,y],mean,ul);document.getElementById('q-y-card').hidden=yy.length<2;
   EXP['q-y']=()=>({file:fname(...baseQ(),'por-ano'),rows:[[t('h_year'),cntU(uu)]].concat(yy.map((v,i)=>[v,yv[i]]))});
   // chart 1: months of the year
-  const M=MONTHS[LANG];const mAvail=[...Array(12).keys()].map(i=>i+1).filter(m=>hasMonth(y,m));
-  document.getElementById('q-c1-t').textContent=t('c1',{y});document.getElementById('q-c1-s').textContent=t('c1s');
+  const M=MONTHS[LANG];const mAvail=[...Array(12).keys()].map(i=>i+1).filter(m=>ys.some(v=>v>=y0&&v<=y&&hasMonth(v,m)));
+  document.getElementById('q-c1-t').textContent=t('c1',{y:yl});document.getElementById('q-c1-s').textContent=t('c1s');
   legend(document.getElementById('q-leg1'),dim,clsF);legend(document.getElementById('q-leg2'),dim,clsF);
+  if(q.both)for(const id of ['q-leg1','q-leg2'])document.getElementById(id).innerHTML=`<span><i style="background:${classColor(dim,q.cls)}"></i>${names[q.cls]}</span>`;
   const ds1=clsF.map(c=>({label:names[c],backgroundColor:classColor(dim,c),borderColor:'#fff',borderWidth:{top:2},borderRadius:0,
-    data:mAvail.map(m=>(sumUF(q.terr,y,[m],dim)[c]||0))}));
+    data:mAvail.map(m=>(sumR(q.terr,y0,y,[m],dim)[c]||0))}));
   C1=chart('q-c1',C1,mAvail.map(m=>M[m-1]),ds1,t('ax_month'),t('ax_n',{u:ul}));
   document.getElementById('q-c1-card').hidden=mAvail.length<2;
   // chart 2: yearly series for the period
   const ys2=yy;
   document.getElementById('q-c2-t').textContent=t('c2',{p:pl});document.getElementById('q-c2-s').textContent=t('c2s');
   const ds2=clsF.map(c=>({label:names[c],backgroundColor:classColor(dim,c),borderColor:'#fff',borderWidth:{top:2},
-    data:ys2.map(v=>(sumUF(q.terr,v,months,dim)[c]||0))}));
+    data:ys2.map(v=>(qsum(q.terr,v,months,dim)[c]||0))}));
   C2=chart('q-c2',C2,ys2.map(String),ds2,t('ax_year'),t('ax_n',{u:ul}));
   document.getElementById('q-c2-card').hidden=ys2.length<2;
   document.getElementById('q-series').hidden=mAvail.length<2&&ys2.length<2;
@@ -633,27 +629,27 @@ function renderQ(){
   if(C4)C4.destroy();C4=new Chart(document.getElementById('q-c4'),{type:'bar',data:{labels:M,datasets:my.map(o=>({label:String(o.v),data:o.d,backgroundColor:YC[o.v]||'#999'}))},
     options:{maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top'},tooltip:{filter:i=>i.raw!=null,callbacks:{label:i=>` ${i.dataset.label}: ${fmt(i.raw)} ${t('fires')}`}}},scales:{x:{grid:{display:false},title:AX(t('ax_month'))},y:{beginAtZero:true,border:{display:false},title:AX(t('ax_n',{u:ul})),ticks:{callback:v=>fmt(v)}}}}});
   EXP['q-c4']=()=>({file:fname(q.terr,dim==='l'?'cobertura':'fundiario','meses-por-ano'),rows:[[t('h_month')].concat(my.map(o=>cntU(o.v)))].concat(M.map((n,i)=>[n].concat(my.map(o=>o.d[i]))))});
-  renderX(q.terr,y,months,pl);
+  renderX(q.terr,y0,y,months,pl,yl);
   // table
   let rows=[];
   if(q.terr==='BR'){
-    for(const uf of Object.keys(UF_NAMES)){const o=sumUF(uf,y,months,dim),s=tot(pick(o));if(!s)continue;
-      const p=prevOk?tot(sumQ(uf,y-1,months)):null;
+    for(const uf of Object.keys(UF_NAMES)){const o=sumR(uf,y0,y,months,dim),s=tot(pick(o));if(!s)continue;
+      const p=prevOk?tot(pick(sumR(uf,py0,py1,months,dim))):null;
       rows.push([`${UF_NAMES[uf]} (${uf})`].concat(clsF.map(c=>o[c]||0),[s,p==null?null:pct(s,p)]));}
-    document.getElementById('q-tbl-t').textContent=t('tbl_uf',{p:pl,y});
+    document.getElementById('q-tbl-t').textContent=t('tbl_uf',{p:pl,y:yl});
   }else{
     const agg={},aggp={};
     for(const code in D.muni_names){if(D.muni_names[code][1]!==q.terr)continue;
-      for(const[m,dd,c,n] of IDX_MU[`${code}|${y}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;(agg[code]??={})[c]=(agg[code][c]||0)+n;}
-      for(const[m,dd,c,n] of IDX_MU[`${code}|${y-1}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;aggp[code]=(aggp[code]||0)+n;}}
+      for(let v=y0;v<=y;v++)for(const[m,dd,c,n] of IDX_MU[`${code}|${v}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;(agg[code]??={})[c]=(agg[code][c]||0)+n;}
+      for(let v=py0;v<=py1;v++)for(const[m,dd,c,n] of IDX_MU[`${code}|${v}`]||[]){if(dd!==dim||!months.includes(m)||(q.cls!=null&&+c!==q.cls))continue;aggp[code]=(aggp[code]||0)+n;}}
     for(const code in agg){const o=agg[code],s=tot(o);const p=prevOk?(aggp[code]||0):null;
       rows.push([D.muni_names[code][0]].concat(clsF.map(c=>o[c]||0),[s,p==null?null:pct(s,p)]));}
-    document.getElementById('q-tbl-t').textContent=t('tbl_mu',{uf:UF_NAMES[q.terr]||q.terr,p:pl,y});
+    document.getElementById('q-tbl-t').textContent=t('tbl_mu',{uf:UF_NAMES[q.terr]||q.terr,p:pl,y:yl});
   }
   document.getElementById('q-tbl-s').textContent=t('tbl_s');
   const keepCols=clsF.map((c,j)=>rows.some(r=>r[j+1]>0));
   rows=rows.map(r=>[r[0]].concat(r.slice(1,clsF.length+1).filter((_,j)=>keepCols[j]),r.slice(clsF.length+1)));
-  let head=[q.terr==='BR'?t('name_uf'):t('name_mu')].concat(clsF.filter((_,j)=>keepCols[j]).map(c=>names[c]),[t('total'),'Δ '+(y-1)]);
+  let head=[q.terr==='BR'?t('name_uf'):t('name_mu')].concat(clsF.filter((_,j)=>keepCols[j]).map(c=>names[c]),[t('total'),'Δ '+pyl]);
   if(!prevOk){head=head.slice(0,-1);rows=rows.map(r=>r.slice(0,-1));}
   sortTable('q',head,rows,prevOk,fname(...baseQ(),'tabela'));
   // downloads
@@ -661,7 +657,7 @@ function renderQ(){
   EXP['q-c3']=()=>({file:fname(...baseQ(),'municipios'),rows:[[t('h_code'),t('h_mu'),t('h_uf'),t('h_n')]].concat(muSorted.map(([code,v])=>[code,D.muni_names[code][0],D.muni_names[code][1],v]))});
   EXP['q-c1']=()=>({file:fname(...baseQ(),'mensal'),rows:[[t('h_year'),t('h_month')].concat(clsF.map(c=>names[c]),[cntU(t('total'))])].concat(mAvail.map((m,i)=>[y,M[m-1]].concat(ds1.map(d=>d.data[i]),[ds1.reduce((a,d)=>a+d.data[i],0)])))});
   EXP['q-c2']=()=>({file:fname(...baseQ(),'anual'),rows:[[t('h_year')].concat(clsF.map(c=>names[c]),[cntU(t('total'))])].concat(ys2.map((v,i)=>[v].concat(ds2.map(d=>d.data[i]),[ds2.reduce((a,d)=>a+d.data[i],0)])))});
-  EXP['q-mix']=()=>({file:fname(...baseQ(),'natural-antropico'),rows:[[t('h_cls'),cntU(uu)]].concat(Object.entries(sumUF(q.terr,y,months,'l')).map(([c,v])=>[D.meta.lulc[c],v]))});
+  EXP['q-mix']=()=>({file:fname(...baseQ(),'natural-antropico'),rows:[[t('h_cls'),cntU(uu)]].concat(Object.entries(sumR(q.terr,y0,y,months,'l')).map(([c,v])=>[D.meta.lulc[c],v]))});
   for(const id of ['q-c0','q-c3','q-c1','q-c2','q-c4','q-y','q-mix']){const card=document.getElementById(id).closest('.card');addDL(card,id,card);}
 }
 let QY=null;
@@ -676,21 +672,8 @@ function chart(id,old,labels,datasets,xt,yt){
       datasets:{bar:{maxBarThickness:42,categoryPercentage:.8}}}});
 }
 
-// ---------------------------------------------------------------- Destaques
-const UF_PREP={AC:'no',AL:'em',AM:'no',AP:'no',BA:'na',CE:'no',DF:'no',ES:'no',GO:'em',MA:'no',MG:'em',MS:'em',MT:'em',PA:'no',PB:'na',PE:'em',PI:'no',PR:'no',RJ:'no',RN:'no',RO:'em',RR:'em',RS:'no',SC:'em',SE:'em',SP:'em',TO:'no'};
+// ---------------------------------------------------------------- shared bars / year chart
 const GRP={nat:[1,2,3,4],ant:[5,6,7,8,9],oth:[0,10]},GRP_COL={nat:'#1F8D49',ant:'#E0A526',oth:'#BDBDBD'};
-let DC=[];
-function dMonthOpts(){const y=+S.d.year,ms=[...Array(12).keys()].map(i=>i+1).filter(m=>hasMonth(y,m));
-  if(!ms.includes(+S.d.month))S.d.month=String(ms.at(-1));
-  opts(document.getElementById('d-month'),ms.map(m=>[String(m),MONTHS_FULL[LANG][m-1]]),S.d.month);}
-function dPlace(terr){if(terr==='BR')return LANG==='pt'?'no Brasil':LANG==='es'?'en Brasil':'in Brazil';
-  const n=UF_NAMES[terr]||terr;return LANG==='pt'?`${UF_PREP[terr]||'em'} ${n}`:LANG==='es'?`en ${n}`:`in ${n}`;}
-function dWhen(m,y){const n=MONTHS_FULL[LANG][m-1];return t('d_mon_y',{m:LANG==='en'?n:n.toLowerCase(),y});}
-function dDelta(n,ref,label){
-  if(ref==null)return `<div class="kd"><span style="color:var(--muted)">—</span> ${label}</div>`;
-  if(ref===0)return `<div class="kd"><span style="color:var(--muted)">—</span> ${label} <small>(${fmt(n)} vs 0)</small></div>`;
-  const p=(n-ref)/ref*100,a=n-ref,up=p>0;
-  return `<div class="kd"><span class="${up?'up':'dn'}"><b>${up?'▲ +':'▼ −'}${Math.abs(p).toFixed(0)}%</b></span> ${label} <small>(${a>=0?'+':'−'}${fmt(Math.abs(a))} ${t('fires')})</small></div>`;}
 function bar100(parts,thin){const s=parts.reduce((a,p)=>a+p.v,0)||1;
   return `<div class="bar100${thin?' thin':''}">`+parts.filter(p=>p.v>0).map(p=>{const pc=p.v/s*100;const lt=isLight(p.c);
     return `<span class="${lt?'lt':''}" style="width:${pc}%;background:${p.c}" title="${p.l}: ${fmt(p.v)} (${pc.toFixed(1)}%)">${pc>=7?Math.round(pc)+'%':''}</span>`;}).join('')+'</div>';}
@@ -707,93 +690,27 @@ function yearBars(canvas,years,vals,y,mean,unit){unit=unit||t('fires');
       plugins:{legend:{display:false},meanLine:{v:mean,label:mean==null?'':(LANG==='en'?'mean ':LANG==='es'?'promedio ':'média ')+fmt(mean)},
         tooltip:{callbacks:{label:i=>` ${fmt(i.raw)} ${unit}`}}},
       scales:{x:{grid:{display:false},title:AX(t('ax_year'))},y:{beginAtZero:true,grid:{color:'#F0F0F0'},border:{display:false},title:AX(t('ax_n',{u:unit})),ticks:{callback:v=>fmt(v)}}}}});}
-function sheet(i,N,when,body,id){
-  return `<article class="sheet" id="${id}"><div class="sheet-h"><img src="logos/ipam.png" alt="IPAM"><img src="logos/gestao_fogo_amazonia.png" alt="Gestão do Fogo na Amazônia"><span class="tag">${t('d_tag')}</span><span class="u cnt">${t('un_b',{u:t(isBR()?'u_org':'u_fire').toLowerCase()})}</span><span class="when">${when}</span></div>
-    <div class="sheet-b">${body}</div><div class="srcline"><span>${t('d_src',{cut:t('cut_'+CUT),last:dWhen(+D.meta.months.at(-1).slice(5),D.meta.months.at(-1).slice(0,4))})}</span><b>${i}/${N}</b></div></article>`;}
-function renderD(){
-  if(!D)return;DC.forEach(c=>c.destroy());DC=[];
-  const terr=S.d.terr,y=+S.d.year,m=+S.d.month,ys=yearsAvail(),place=dPlace(terr),when=dWhen(m,y);
-  const MF=MONTHS_FULL[LANG],M=MONTHS[LANG],L=D.meta.lulc,TN=D.meta.tenure;
-  const cum=[...Array(m).keys()].map(i=>i+1).filter(x=>hasMonth(y,x)),rng=cum.length<2?M[m-1]:`${M[cum[0]-1]}–${M[m-1]}`;
-  const blk=months=>{const l=sumUF(terr,y,months,'l'),tn=sumUF(terr,y,months,'t'),n=tot(l);
-    const prev=hasPeriod(y-1,months)?tot(sumUF(terr,y-1,months,'l')):null;
-    const hist=ys.filter(v=>v<y&&hasPeriod(v,months)),mean=hist.length>1?hist.reduce((a,v)=>a+tot(sumUF(terr,v,months,'l')),0)/hist.length:null;
-    const yy=ys.filter(v=>v<=y&&hasPeriod(v,months)),series=yy.map(v=>tot(sumUF(terr,v,months,'l')));
-    const g=k=>GRP[k].reduce((a,c)=>a+(l[c]||0),0);
-    return {l,tn,n,prev,hist,mean,yy,series,nat:g('nat'),ant:g('ant'),oth:g('oth')};};
-  const A=blk([m]),B=blk(cum);
-  // peak month of the year (Jan..m)
-  let pk=null;for(const mo of cum){const v=tot(sumUF(terr,y,[mo],'l'));if(!pk||v>pk.v)pk={m:mo,v};}
-  const pct=(a,b)=>b?Math.round(a/b*100):0;
-  const top=Object.entries(A.l).sort((a,b)=>b[1]-a[1])[0];
-  const h1=A.n&&top?t('d_h1',{cls:L[top[0]],place,w:when}):t('d_h1_none',{place,w:when});
-  const kb=(X,label,side,vsw,canvasId,btitle)=>`<div><div class="kbox"><div><div class="kl">${label}</div><div class="kbig">${fmt(X.n)}<small>${t('fires')}</small></div>
-      ${dDelta(X.n,X.prev,t('d_vs_prev',{w:vsw}))}${dDelta(X.n,X.mean,X.hist.length>1?t('d_vs_mean',{a:X.hist[0],b:X.hist.at(-1)}):'—')}</div>${side}</div>
-    <div class="ctitle">${btitle}</div><div class="csub">${t('d_bars_s',{a:X.yy[0]??'',b:X.yy.at(-1)??''})}</div><div class="ychart"><canvas id="${canvasId}"></canvas></div>
-    <div class="ctitle">${t('d_mix',{w:canvasId==='d-c1'?when:rng+' '+y})}</div>
-    ${bar100([{l:t('d_nat'),c:GRP_COL.nat,v:X.nat},{l:t('d_ant'),c:GRP_COL.ant,v:X.ant},{l:t('d_oth'),c:GRP_COL.oth,v:X.oth}])}
-    ${bar100(classOrder('l').map(c=>({l:L[c],c:LULC_COLORS[c],v:X.l[c]||0})),true)}
-    ${lg100(classOrder('l').map(c=>({l:L[c],c:LULC_COLORS[c],v:X.l[c]||0})))}</div>`;
-  const sideA=`<div class="kside"><div class="kl">${t('d_native')}</div><div class="kv">${pct(A.nat,A.n)}%</div><div class="ks">${t('d_native_s',{n:pct(A.nat,A.n),a:pct(A.ant,A.n)})}</div></div>`;
-  const sideB=pk&&B.n?`<div class="kside"><div class="kl">${t('d_peak')}</div><div class="kv">${MF[pk.m-1]}</div><div class="ks">${t('d_peak_s',{n:fmt(pk.v),p:pct(pk.v,B.n)})}</div></div>`:'';
-  const s1=`<div class="kicker">${terr==='BR'?t('d_brasil'):UF_NAMES[terr]}</div><h2 class="headline">${h1}</h2>
-    <div class="cols2">${kb(A,t('d_k_month',{w:when}),sideA,dWhen(m,y-1),'d-c1',t('d_bars_m',{m:LANG==='en'?MF[m-1]:MF[m-1].toLowerCase()}))}
-    ${kb(B,t('d_k_cum',{r:rng,y}),sideB,`${rng} ${y-1}`,'d-c2',t('d_bars_c',{r:rng}))}</div>`;
-  // sheet 2: land tenure
-  const tcls=Object.keys(TN).map(Number);const ttop=Object.entries(A.tn).sort((a,b)=>b[1]-a[1])[0];
-  const prevT=hasPeriod(y-1,[m])?sumUF(terr,y-1,[m],'t'):null;
-  const h2=ttop&&A.n?t('d_h2',{cls:TN[ttop[0]],p:pct(ttop[1],A.n),place,w:when}):t('d_h1_none',{place,w:when});
-  const tp=X=>tcls.map(c=>({l:TN[c],c:TENURE_COLORS[c],v:X.tn[c]||0}));
-  const trow=c=>{const a=A.tn[c]||0,b=B.tn[c]||0,pv=prevT?(prevT[c]||0):null;const d=pv==null||!pv?'—':`<span class="${a>pv?'up':'dn'}">${a>pv?'▲ +':'▼ −'}${Math.abs((a-pv)/pv*100).toFixed(0)}%</span>`;
-    return `<tr><td><i style="background:${TENURE_COLORS[c]}"></i>${TN[c]}</td><td>${fmt(a)}</td><td>${pct(a,A.n)}%</td><td>${d}</td><td>${fmt(b)}</td><td>${pct(b,B.n)}%</td></tr>`;};
-  const s2=`<div class="kicker">${t('d_ten_t')}</div><h2 class="headline">${h2}</h2>
-    <div class="cols2"><div><div class="ctitle">${when}</div>${bar100(tp(A))}${lg100(tp(A))}</div><div><div class="ctitle">${rng} ${y}</div>${bar100(tp(B))}${lg100(tp(B))}</div></div>
-    <table class="tlist"><thead><tr><td></td><td>${t('d_month')}</td><td>%</td><td>${t('d_vs_py',{y:y-1})}</td><td>${t('d_cum')}</td><td>%</td></tr></thead><tbody>${tcls.sort((a,b)=>(A.tn[b]||0)-(A.tn[a]||0)).map(trow).join('')}</tbody></table>`;
-  // sheet 3: ranking (municipalities; states too for Brazil)
-  const mu={},muc={};for(const code in D.muni_names){if(terr!=='BR'&&D.muni_names[code][1]!==terr)continue;
-    for(const[mo,dd,c,k] of IDX_MU[`${code}|${y}`]||[]){if(dd!=='l')continue;if(mo===m)mu[code]=(mu[code]||0)+k;if(mo<=m)muc[code]=(muc[code]||0)+k;}}
-  const muS=Object.entries(mu).sort((a,b)=>b[1]-a[1]),top10=muS.slice(0,10),p10=pct(top10.reduce((a,r)=>a+r[1],0),A.n);
-  const hb=(rows,name,total)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="hbars">`+rows.map(([k,v])=>`<div class="nm">${name(k)}</div><div class="tr"><b style="width:${v/mx*100}%;background:var(--red)"></b></div><div class="vl"><strong>${fmt(v)}</strong> · ${pct(v,total)}%</div>`).join('')+'</div>';};
-  const muName=c=>D.muni_names[c][0]+(terr==='BR'?' ('+D.muni_names[c][1]+')':'');
-  let s3,ufS=[];
-  if(terr==='BR'){ufS=Object.keys(UF_NAMES).map(u=>[u,tot(sumUF(u,y,[m],'l'))]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
-    const u10=pct(ufS.slice(0,10).reduce((a,r)=>a+r[1],0),A.n);
-    s3=`<div class="kicker">${t('d_rank_uf')}</div><h2 class="headline">${ufS.length?t('d_h3_uf',{uf:UF_NAMES[ufS[0][0]],w:when,p:u10}):t('d_h1_none',{place,w:when})}</h2>
-      <div class="cols2"><div><div class="ctitle">${t('d_rank_uf')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(ufS.slice(0,10),u=>UF_NAMES[u],A.n)}</div>
-      <div><div class="ctitle">${t('d_rank_mu')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(top10,muName,A.n)}<div class="csub" style="margin-top:8px">${t('d_nmu',{n:fmt(muS.length)})}</div></div></div>`;}
-  else s3=`<div class="kicker">${t('d_rank_mu')}</div><h2 class="headline">${top10.length?t('d_h3',{mu:D.muni_names[top10[0][0]][0],place,w:when,p:p10}):t('d_h1_none',{place,w:when})}</h2>
-      <div class="ctitle">${t('d_rank_mu')}</div><div class="csub">${t('d_rank_s',{w:when,place})}</div>${hb(top10,muName,A.n)}<div class="csub" style="margin-top:8px">${t('d_nmu',{n:fmt(muS.length)})}</div>`;
-  const W=when.toUpperCase();
-  document.getElementById('sheets').innerHTML=sheet(1,3,W,s1,'d-s1')+sheet(2,3,W,s2,'d-s2')+sheet(3,3,W,s3,'d-s3');
-  DC.push(yearBars(document.getElementById('d-c1'),A.yy,A.series,y,A.mean),yearBars(document.getElementById('d-c2'),B.yy,B.series,y,B.mean));
-  // downloads
-  const base=['destaques',terr,y,MONTHS.pt[m-1]];
-  EXP['d-s1']=()=>({file:fname(...base,'1-resumo'),rows:[[t('h_year'),t('d_month')+' ('+M[m-1]+', '+t('un_cnt').toLowerCase()+')',t('d_cum')+' ('+rng+', '+t('un_cnt').toLowerCase()+')']].concat(ys.filter(v=>v<=y).map(v=>[v,hasPeriod(v,[m])?tot(sumUF(terr,v,[m],'l')):null,hasPeriod(v,cum)?tot(sumUF(terr,v,cum,'l')):null]))
-    .concat([[],[t('h_cls'),cntU(t('d_month')),cntU(t('d_cum'))]],classOrder('l').map(c=>[L[c],A.l[c]||0,B.l[c]||0]),[[t('d_nat'),A.nat,B.nat],[t('d_ant'),A.ant,B.ant],[t('d_oth'),A.oth,B.oth]])});
-  EXP['d-s2']=()=>({file:fname(...base,'2-fundiario'),rows:[[t('h_cls'),cntU(t('d_month')),'%',t('d_vs_py',{y:y-1}),cntU(t('d_cum')),'%']].concat(Object.keys(TN).map(Number).map(c=>[TN[c],A.tn[c]||0,pct(A.tn[c]||0,A.n),prevT?(prevT[c]||0):null,B.tn[c]||0,pct(B.tn[c]||0,B.n)]))});
-  EXP['d-s3']=()=>({file:fname(...base,'3-ranking'),rows:[[t('h_code'),t('h_mu'),t('h_uf'),cntU(t('d_month')),'%',cntU(t('d_cum'))]].concat(Object.keys(muc).sort((a,b)=>(mu[b]||0)-(mu[a]||0)||muc[b]-muc[a]).map(c=>[c,D.muni_names[c][0],D.muni_names[c][1],mu[c]||0,pct(mu[c]||0,A.n),muc[c]]))
-    .concat(terr==='BR'?[[],[t('h_uf'),t('d_month'),'%']].concat(ufS.map(([u,v])=>[UF_NAMES[u],v,pct(v,A.n)])):[])});
-  for(const id of ['d-s1','d-s2','d-s3']){const el=document.getElementById(id);addDL(el,id,el);}
-}
-
 // ---------------------------------------------------------------- Focos x origens
 const UF_CODE={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'},MU_ALL={};
 
 // ---------------------------------------------------------------- Focos de calor (all hotspots, AQUA M-T, 2003 onward)
 // data/focos/uf.json rows [uf,y,m,lulc,tenure,n]: cover and tenure at the same point, so every filter combination is exact.
 // data/focos/y_YYYY.json {mu:[[muni,m,lulc,tenure,n]]} is loaded only for the municipality ranking.
-const HD={rows:null,meta:null,by:{},y:{},cls:{l:[],t:[]}};let H_RUN=0;
+const HD={rows:null,meta:null,by:{},y:{},m:{},mb:{},cls:{l:[],t:[]}};let H_RUN=0;
 const HCT={g:'donut',hl:'rank',ht:'rank'},CH={};
 const yearsH=()=>[...new Set(HD.meta.months.map(s=>+s.slice(0,4)))].sort((a,b)=>a-b);
 const hasMonthH=(y,m)=>HD.meta.months.includes(`${y}_${String(m).padStart(2,'0')}`);
 async function loadH(){
   if(!HD.rows){const j=await (await fetch('data/focos/uf.json')).json();HD.rows=j.rows;HD.meta=j.meta;const P={l:new Set(),t:new Set()};
     for(const R of HD.rows){(HD.by[R[1]]??=[]).push(R);P.l.add(R[3]);P.t.add(R[4]);}
-    for(const dm of ['l','t'])HD.cls[dm]=Object.keys(classNames(dm)).map(Number).filter(c=>P[dm].has(c)).sort((a,b)=>(a===0)-(b===0)||a-b);}
+    for(const dm of ['l','t'])HD.cls[dm]=Object.keys(classNames(dm)).map(Number).sort((a,b)=>(a===0)-(b===0)||a-b);}
   if(!Object.keys(MU_ALL).length)Object.assign(MU_ALL,await (await fetch('data/munis.json')).json());}
+// one state, all years (rows [muni,y,m,l,t,n]) -> rows of one municipality in the shape of HD.rows, by year
+async function loadHM(uf){if(!HD.m[uf])HD.m[uf]=await (await fetch(`data/focos/m_${uf}.json`)).json();}
+function muBy(uf,code){const k=uf+code;if(HD.mb[k])return HD.mb[k];const by={};for(const r of HD.m[uf]){if(r[0]!==code)continue;(by[r[1]]??=[]).push([uf,r[1],r[2],r[3],r[4],r[5]]);}return HD.mb[k]=by;}
 async function loadHY(years){const ys=yearsH();await Promise.all(years.filter(y=>ys.includes(y)&&!HD.y[y]).map(async y=>{HD.y[y]=await (await fetch(`data/focos/y_${y}.json`)).json();}));}
 // sum of the rows that pass o = {y0,y1,m0,m1,terr,lc,tc} (lc / tc null = no filter), grouped by key(row)
-function hq(o,key){const r={};for(let y=o.y0;y<=o.y1;y++)for(const R of HD.by[y]||[]){const m=R[2];if(m<o.m0||m>o.m1)continue;if(o.terr!=='BR'&&R[0]!==o.terr)continue;if(o.lc!=null&&R[3]!==o.lc)continue;if(o.tc!=null&&R[4]!==o.tc)continue;const k=key(R);r[k]=(r[k]||0)+R[5];}return r;}
+function hq(o,key){const r={};for(let y=o.y0;y<=o.y1;y++)for(const R of (o.by||HD.by)[y]||[]){const m=R[2];if(m<o.m0||m>o.m1)continue;if(o.terr!=='BR'&&R[0]!==o.terr)continue;if(o.lc!=null&&R[3]!==o.lc)continue;if(o.tc!=null&&R[4]!==o.tc)continue;const k=key(R);r[k]=(r[k]||0)+R[5];}return r;}
 const segHTML=(opts,cur)=>`<div class="seg">${opts.map(([k,l])=>`<button data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
 const bindSeg=(box,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>cb(b.dataset.v));
 const GKEY=['n','a','o'],GORD=[1,2,3,4,5,6,7,8,9,0,10];
@@ -833,13 +750,13 @@ function classView(id,o){
   body.style.height='380px';const s=o.stack(cur);CH[id]=new Chart(cv,stackCfg(s.labels,s.sets,s.xt,o.unit));}
 const H_PAL=['#B8151B','#9A9A9A','#E0A526','#519799','#7A5900','#E974ED','#1F8D49','#2166AC'];
 async function renderH(){
-  const run=++H_RUN,h=S.h;await loadH();if(run!==H_RUN||tab!=='h')return;
+  const run=++H_RUN,h=S.h;await loadH();if(h.mu!=null)await loadHM(h.terr);if(run!==H_RUN||tab!=='h')return;
   const ys=yearsH(),last=ys.at(-1),u=t('hu'),M=MONTHS[LANG],LN=classNames('l'),TN=classNames('t'),$=id=>document.getElementById(id);
   if(h.y1==null){h.y1=last;h.y0=last;h.m1=+HD.meta.months.at(-1).slice(5);}
   const y0=h.y0,y1=h.y1,nY=y1-y0+1;
   let ms=[];for(let m=h.m0;m<=h.m1;m++)if(hasMonthH(y1,m))ms.push(m);if(!ms.length)ms=[h.m0];
   const m0=ms[0],m1=ms.at(-1),pl=periodLabel(m0+'-'+m1),yl=y0===y1?String(y1):y0+'–'+y1;
-  const F={terr:h.terr,lc:h.lc,tc:h.tc},R0={y0,y1,m0,m1},place=h.terr==='BR'?t('brasil'):UF_NAMES[h.terr]||h.terr;
+  const F={terr:h.terr,lc:h.lc,tc:h.tc,by:h.mu!=null?muBy(h.terr,h.mu):null},R0={y0,y1,m0,m1},place=h.mu!=null?(MU_ALL[h.mu]||[h.mu])[0]+' ('+h.terr+')':h.terr==='BR'?t('brasil'):UF_NAMES[h.terr]||h.terr;
   const fl=[h.lc!=null?LN[h.lc]:null,h.tc!=null?TN[h.tc]:null].filter(Boolean),flTxt=fl.join(' · ');
   const base=['focos-calor',h.terr].concat(fl,[yl,periodSlug(m0+'-'+m1)]);
   const complete=v=>{for(let m=m0;m<=m1;m++)if(!hasMonthH(v,m))return false;return true;};
@@ -897,7 +814,7 @@ async function renderH(){
   EXP['h-g']=()=>({file:fname(...base,'natural-antropico'),rows:[[t('h_cls'),cntU(t('h_k')),t('h_pct')]].concat(groups.map(r=>[r.l,r.v,gn?+(r.v/gn*100).toFixed(2):0]))});
   // ---- 3) by cover class and 4) by tenure class (each keeps the other filter, not its own)
   const stackFor=dim=>kind=>{const ci=dim==='l'?3:4,other=dim==='l'?{lc:null,tc:h.tc}:{lc:h.lc,tc:null},sel=dim==='l'?h.lc:h.tc,nm=classNames(dim);
-    const yr=kind==='py'?[ys[0],last]:[y0,y1],mp=hq({terr:h.terr,...other,y0:yr[0],y1:yr[1],m0,m1},R=>R[ci]*100000+R[1]*100+R[2]);let labels=[],keys=[];
+    const yr=kind==='py'?[ys[0],last]:[y0,y1],mp=hq({terr:h.terr,by:F.by,...other,y0:yr[0],y1:yr[1],m0,m1},R=>R[ci]*100000+R[1]*100+R[2]);let labels=[],keys=[];
     if(kind==='py')ys.filter(complete).forEach(v=>{labels.push(String(v));keys.push([v]);});
     else for(let y=y0;y<=y1;y++)for(let m=m0;m<=m1;m++)if(hasMonthH(y,m)){labels.push(y0===y1?M[m-1]:M[m-1]+'/'+String(y).slice(2));keys.push([y,m]);}
     const val=(c,k)=>{if(k.length===2)return mp[c*100000+k[0]*100+k[1]]||0;let s=0;for(let m=m0;m<=m1;m++)s+=mp[c*100000+k[0]*100+m]||0;return s;};
@@ -920,6 +837,7 @@ async function renderH(){
   $('h-ru-t').textContent=t('hr_uf');$('h-ru-s').textContent=t('hr_s',{p:pl,y:yl})+(flTxt?' · '+flTxt:'');rkHTML($('h-ru'),ufList.slice(0,10),'var(--red)');
   EXP['h-ru']=()=>({file:fname(...base,'estados'),rows:[[t('name_uf'),cntU(t('h_k'))]].concat(ufList)});
   for(const id of ['h-n','h-g','hl','ht','h-ru']){const card=$(id+'-card')||$(id).closest('.card');addDL(card,id,card);}
+  const single=h.mu!=null;$('h-rk').hidden=single;$('h-tbl-card').hidden=single;if(single)return;
   // municipalities need the per-year files: only for short ranges
   const muOK=nY<=6,needY=[];for(let y=Math.max(ys[0],py0);y<=y1;y++)needY.push(y);
   $('h-rm-t').textContent=t('hr_mu');$('h-rm-s').textContent=muOK?t('hr_s',{p:pl,y:yl})+(flTxt?' · '+flTxt:''):t('hr_many');
@@ -953,11 +871,13 @@ function dual(id,min,max,a,b,lab,cb){const box=document.getElementById(id);
   const upd=e=>{let x=+i1.value,y=+i2.value;if(e.target===i1&&x>y){x=y;i1.value=x;}if(e.target===i2&&y<x){y=x;i2.value=y;}
     i1.style.zIndex=e.target===i1?3:2;i2.style.zIndex=e.target===i2?3:2;paint();clearTimeout(tm);tm=setTimeout(()=>cb(x,y),140);};
   i1.oninput=upd;i2.oninput=upd;paint();}
+function fillMu(){const h=S.h,el=document.getElementById('h-mu'),l=h.terr==='BR'?[]:Object.entries(MU_ALL).filter(([k])=>UF_CODE[Math.floor(k/100000)]===h.terr).sort((a,b)=>a[1][0].localeCompare(b[1][0],'pt')).map(([k,v])=>[k,v[0]]);
+  opts(el,[['',t('all_mun')]].concat(l),h.mu==null?'':h.mu);el.disabled=h.terr==='BR';}
 function fillH(){const ys=yearsH(),h=S.h,MF=MONTHS[LANG];
   if(h.y1==null){h.y1=ys.at(-1);h.y0=ys.at(-1);h.m1=+HD.meta.months.at(-1).slice(5);}
   opts(document.getElementById('h-terr'),[['BR',t('brasil')]].concat(Object.keys(UF_NAMES).map(u=>[u,UF_NAMES[u]])),h.terr);
   const o=(sel,all,dim,cur)=>{const el=document.getElementById(sel),nm=classNames(dim);opts(el,[['',t(all)]].concat(HD.cls[dim].map(c=>[c,nm[c]])),cur==null?'':cur);};
-  o('h-lc','all_cov','l',h.lc);o('h-tc','all_ten','t',h.tc);
+  o('h-lc','all_cov','l',h.lc);o('h-tc','all_ten','t',h.tc);fillMu();
   dual('h-yr',ys[0],ys.at(-1),h.y0,h.y1,(a,b)=>a===b?String(a):a+' – '+b,(a,b)=>{h.y0=a;h.y1=b;h.cy=null;renderH();});
   dual('h-mo',1,12,h.m0,h.m1,(a,b)=>a===b?MONTHS_FULL[LANG][a-1]:MF[a-1]+' – '+MF[b-1],(a,b)=>{h.m0=a;h.m1=b;renderH();});}
 
@@ -994,7 +914,7 @@ async function loadCut(c){
   D=CUT_CACHE[c];CUT=c;IDX_UF={};IDX_MU={};PRESENT={l:new Set(),t:new Set()};buildIndex();
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   drawWindow();
-  const us=ufsOf();for(const o of [S.q,S.d]){if(us.length===1)o.terr=us[0];else if(us.length>1&&c==='br')o.terr='BR';}}
+  const us=ufsOf();for(const o of [S.q]){if(us.length===1)o.terr=us[0];else if(us.length>1&&c==='br')o.terr='BR';}}
 function pickUF(){const l=D.meta.fishnet.ufs||[];return [S.q.terr,'PA'].find(u=>l.includes(u))||l[0];}
 function ufsOf(){return Object.keys(UF_NAMES).filter(u=>D.state_month.some(r=>r[0]===u));}
 function terrOpts(){const us=ufsOf(),l=us.map(u=>[u,UF_NAMES[u]]);return us.length>1?[['BR',t('brasil')]].concat(l):l;}
@@ -1010,11 +930,11 @@ function drawWindow(){drawUnits();const a=areaOf(),w=winOf();
   document.querySelectorAll('.wbar').forEach(e=>{e.querySelector('i').style.width=WPCT[w]+'%';e.setAttribute('aria-label',t('f_cut')+': '+t('w_'+w));});}
 async function setCut(c){
   if(c===CUT)return;await loadCut(c);
-  const ys=yearsAvail().map(String),last=ys.at(-1);for(const o of [S.q,S.m,S.d])if(o.year!=null&&!ys.includes(String(o.year)))o.year=last;
+  const ys=yearsAvail().map(String),last=ys.at(-1);for(const o of [S.q,S.m])if(o.year!=null&&!ys.includes(String(o.year)))o.year=last;
   if(!(D.meta.fishnet.ufs||[]).includes(S.m.uf))S.m.uf=pickUF();
   await loadUF(S.m.uf);MAPS.forEach(mp=>mp.remove());MAPS=[];
   const u=new URL(location);u.searchParams.set('origem',c);history.replaceState(null,'',u);
-  applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();renderAbout();if(tab==='q')renderQ();if(tab==='m')renderM();if(tab==='d')renderD();}
+  applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();renderAbout();if(tab==='q')renderQ();if(tab==='m')renderM();}
 const FN_MAX=3;
 function unpackCls(s){const o={};if(s)for(const p of s.split('.')){const[c,n]=p.split('x');o[c]=+n;}return o;}
 // sharded layout (meta.fishnet.layout==='year'): cells_<UF>.json + fishnet_<UF>_<YYYY>.json -> same shape as fishnet_<UF>.json
@@ -1147,24 +1067,25 @@ function renderAbout(){
 // ---------------------------------------------------------------- boot
 function setTab(k){tab=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+k));
-  history.replaceState(null,'',location.pathname+location.search+({m:'#mapas',a:'#metodo',d:'#destaques',q:'#origens'}[k]||''));
+  history.replaceState(null,'',location.pathname+location.search+({m:'#mapas',a:'#metodo',q:'#origens'}[k]||''));
   document.getElementById('demo').classList.toggle('offh',k==='h');drawUnits();
-  if(k==='h'){renderH();}if(k==='q'){renderQ();}if(k==='m'){renderM();}if(k==='d'){renderD();}}
+  if(k==='h'){renderH();}if(k==='q'){renderQ();}if(k==='m'){renderM();}}
 function fillFilters(){
   const ys=yearsAvail(),last=ys.at(-1);
-  if(S.q.year==null){S.q.year=String(last);S.m.year=String(last);
+  if(S.q.year==null){S.q.year=String(last);S.q.y0=last;S.q.period='1-'+(+D.meta.months.at(-1).slice(5));S.m.year=String(last);
     const ufs=[...new Set(D.state_month.map(r=>r[0]))];if(ufs.length===1&&UF_NAMES[ufs[0]])S.q.terr=ufs[0];
     if(!hasPeriod(last,[10,11])){const lm=+D.meta.months.at(-1).slice(5);S.m.period=lm+'-'+lm;}}
   opts(document.getElementById('q-terr'),terrOpts(),S.q.terr);
-  opts(document.getElementById('q-year'),ys.map(v=>[v,v]),S.q.year);
-  rangeSelects('q',S.q,renderQ);
-  clsOpts(document.getElementById('q-cls'),S.q,classOrder);
-  if(S.d.year==null){const lm=D.meta.months.at(-1);S.d.year=lm.slice(0,4);S.d.month=String(+lm.slice(5));S.d.terr=S.q.terr;}
-  opts(document.getElementById('d-terr'),terrOpts(),S.d.terr);
-  opts(document.getElementById('d-year'),ys.map(v=>[v,v]),S.d.year);dMonthOpts();
+  {const q=S.q;if(q.y0==null)q.y0=+q.year;q.y0=Math.min(Math.max(+q.y0,ys[0]),+q.year);
+   const LN=classNames('l'),TNn=classNames('t'),ao=Object.keys(LN).map(Number).filter(c=>c!==0).concat([0]);
+   opts(document.getElementById('q-lc'),[['',t('all_cov')]].concat(ao.map(c=>[c,LN[c]])),q.lc==null?'':q.lc);
+   opts(document.getElementById('q-tc'),[['',t('all_ten')]].concat(Object.keys(TNn).map(c=>[c,TNn[c]])),q.tc==null?'':q.tc);
+   const[pa,pb]=periodAB(q.period),MF=MONTHS[LANG];
+   dual('q-yr',ys[0],last,q.y0,+q.year,(a,b)=>a===b?String(a):a+' – '+b,(a,b)=>{q.y0=a;q.year=String(b);renderQ();});
+   dual('q-mo',1,12,pa,pb,(a,b)=>a===b?MONTHS_FULL[LANG][a-1]:MF[a-1]+' – '+MF[b-1],(a,b)=>{q.period=a+'-'+b;renderQ();});}
   opts(document.getElementById('m-uf'),(D.meta.fishnet.ufs||[]).map(u=>[u,UF_NAMES[u]||u]),S.m.uf);
   opts(document.getElementById('m-year'),ys.map(v=>[v,v]),S.m.year);
-  rangeSelects('m',S.m,renderM);
+  {const[pa,pb]=periodAB(S.m.period),MF=MONTHS[LANG];dual('m-mo',1,12,pa,pb,(a,b)=>a===b?MONTHS_FULL[LANG][a-1]:MF[a-1]+' – '+MF[b-1],(a,b)=>{S.m.period=a+'-'+b;renderM();});}
   clsOpts(document.getElementById('m-cls'),S.m,classOrder,true);
   document.getElementById('m-ten').value=S.m.ten;
   fillH();
@@ -1176,22 +1097,19 @@ async function boot(){
   document.getElementById('m-uf').onchange=async e=>{S.m.uf=e.target.value;await loadUF(S.m.uf);MAPS.forEach(mp=>mp.remove());MAPS=[];renderM();};
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();
   seg('m-mode','mode',S.m,renderM);
-  document.getElementById('q-cls').onchange=e=>{clsRead(e.target,S.q);renderQ();};
+  document.getElementById('q-lc').onchange=e=>{S.q.lc=e.target.value===''?null:+e.target.value;renderQ();};
+  document.getElementById('q-tc').onchange=e=>{S.q.tc=e.target.value===''?null:+e.target.value;renderQ();};
   document.getElementById('m-cls').onchange=e=>{clsRead(e.target,S.m);renderM();};
   document.getElementById('h-lc').onchange=e=>{S.h.lc=e.target.value===''?null:+e.target.value;renderH();};
   document.getElementById('h-tc').onchange=e=>{S.h.tc=e.target.value===''?null:+e.target.value;renderH();};
-  document.getElementById('h-terr').onchange=e=>{S.h.terr=e.target.value;renderH();};
+  document.getElementById('h-terr').onchange=e=>{S.h.terr=e.target.value;S.h.mu=null;fillMu();renderH();};
+  document.getElementById('h-mu').onchange=e=>{S.h.mu=e.target.value===''?null:+e.target.value;renderH();};
   document.getElementById('q-terr').onchange=e=>{S.q.terr=e.target.value;renderQ();};
-  document.getElementById('q-year').onchange=e=>{S.q.year=e.target.value;renderQ();};
   document.getElementById('m-year').onchange=e=>{S.m.year=e.target.value;renderM();};
   document.getElementById('m-ten').onchange=e=>{S.m.ten=e.target.value;renderM();};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
   document.querySelectorAll('.areaseg button').forEach(b=>b.onclick=()=>{const a=b.dataset.v;setCut(cutFor(a,WIN[a].includes(winOf())?winOf():'r0'));});
   document.querySelectorAll('.winseg button').forEach(b=>b.onclick=()=>setCut(cutFor(areaOf(),b.dataset.v)));
-  document.getElementById('d-terr').onchange=e=>{S.d.terr=e.target.value;renderD();};
-  document.getElementById('d-year').onchange=e=>{S.d.year=e.target.value;dMonthOpts();renderD();};
-  document.getElementById('d-month').onchange=e=>{S.d.month=e.target.value;renderD();};
-  document.getElementById('d-pdf').onclick=()=>{if(tab!=='d')setTab('d');setTimeout(()=>window.print(),300);};
   document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;const u=new URL(location);u.searchParams.set('lang',LANG);history.replaceState(null,'',u);
     applyLang();fillFilters();renderAbout();setTab(tab);});
   renderAbout();setTab(tab);

@@ -4,7 +4,8 @@
 
 Writes
   uf.json        {"meta": {...}, "rows": [[uf, year, month, lulc, tenure, n], ...]}   cover x tenure at the same point, so any filter combination is exact
-  y_<YYYY>.json  {"mu": [[muni, month, lulc, tenure, n], ...]}
+  y_<YYYY>.json  {"mu": [[muni, month, lulc, tenure, n], ...]}   one year, all municipalities (ranking of municipalities)
+  m_<UF>.json    [[muni, year, month, lulc, tenure, n], ...]       one state, all years (filter by municipality)
 Class codes are the page's.
 """
 import json, os, sys, datetime as dt
@@ -44,3 +45,11 @@ for y in sorted(df.ano.unique()):
     p = f'{out}/y_{y}.json'
     json.dump({'mu': mu}, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
     print(p, len(mu), os.path.getsize(p) // 1024, 'kB')
+
+df['uf_'] = df.uf
+for uf, s in df.groupby('uf'):
+    g = s.groupby(['cod_municipio', 'ano', 'mes', 'l', 't']).no_focos.sum().round().astype(int).reset_index(); g = g[g.no_focos > 0]
+    rows = [[int(r.cod_municipio), int(r.ano), int(r.mes), int(r.l), int(r.t), int(r.no_focos)] for r in g.itertuples()]
+    p = f'{out}/m_{uf}.json'
+    json.dump(rows, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
+    print(p, len(rows), os.path.getsize(p) // 1024, 'kB')
