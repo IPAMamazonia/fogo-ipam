@@ -130,7 +130,7 @@ tr:hover td{background:#FDF1EF}
 .ctype{margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lbltgl{font:600 11px Montserrat,sans-serif;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer}.lbltgl.on{background:var(--red);border-color:var(--red);color:#fff}.ctype .seg button{padding:4px 10px;font-size:11px}
 .offh{display:none!important}
 .blockh{font-size:16px;font-weight:800;color:var(--ink);margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
-.fgrp>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.filters .lays{display:flex;gap:4px 12px;flex-wrap:wrap;padding-top:6px}.filters .lays label{flex-direction:row;align-items:center;gap:4px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}.filters .lays label.na{opacity:.45;cursor:not-allowed}
+.fgrp>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.lays{display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding:4px 0 2px}.lays .ll{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.lays label{flex-direction:row;align-items:center;gap:4px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}.lays label.na{opacity:.45;cursor:not-allowed}
 #tab-q .filters>*,#tab-m .filters>*,#tab-h .filters>*{order:3}#tab-q .filters>.winbox,#tab-m .filters>.winbox{order:0}#tab-q .filters>.rngbox,#tab-m .filters>.rngbox,#tab-h .filters>.rngbox,#tab-m .filters>.ftop{order:1}#tab-q .filters>.brk,#tab-m .filters>.brk,#tab-h .filters>.brk{order:2;flex:0 0 100%;height:0;margin:-6px 0 0}
 .msel{position:relative}.msb{font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:240px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0}.msb .mst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msb[disabled]{opacity:.5;cursor:default}
 .msp{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;width:280px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px;text-transform:none;letter-spacing:0;font-weight:500}.msp[hidden]{display:none}
@@ -257,7 +257,6 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <div class="fgrp" id="m-grp-wrap"><span data-t="f_grp">Cobertura em</span><div class="seg" id="m-grp"><button data-v="g" class="on" data-t="grp_g">3 grupos</button><button data-v="c" data-t="grp_c">Classes</button></div></div>
     <label><span data-t="f_cov">Cobertura</span><div class="msel" id="m-lc"></div></label>
     <label><span data-t="f_tenf">Fundiário</span><div class="msel" id="m-tc"></div></label>
-    <div class="fgrp"><span data-t="f_lay">Camadas</span><div class="lays" id="m-lay"><label><input type="checkbox" data-k="uf"><span data-t="lay_uf">Estados</span></label><label><input type="checkbox" data-k="bio"><span data-t="lay_bio">Biomas</span></label><label><input type="checkbox" data-k="mu"><span data-t="lay_mu">Municípios</span></label><label><input type="checkbox" data-k="grid"><span data-t="lay_grid">Malha</span></label></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_year">Ano</span> <b id="m-yr-v"></b></span><div class="single" id="m-yr"></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_mos">Meses</span> <b id="m-mo-v"></b></span><div class="dual" id="m-mo"></div></div>
     <label class="ftop"><span data-t="f_show">Mostrar</span>
@@ -266,6 +265,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
   </div>
   <div class="card" style="padding:10px 14px" id="m-scale-card">
     <div class="scale" id="m-scale" style="padding-right:230px"></div>
+    <div class="lays" id="m-lay"><span class="ll" data-t="f_lay">Camadas</span><label><input type="checkbox" data-k="uf"><span data-t="lay_uf">Estados</span></label><label><input type="checkbox" data-k="bio"><span data-t="lay_bio">Biomas</span></label><label><input type="checkbox" data-k="mu"><span data-t="lay_mu">Municípios</span></label><label><input type="checkbox" data-k="grid"><span data-t="lay_grid">Malha</span></label></div>
     <div class="note" id="m-note"></div>
     <div class="note" id="m-mnote"></div>
     <div class="note" id="m-munote" hidden></div>
@@ -444,7 +444,7 @@ const pct=(a,b)=>b>0?((a-b)/b*100):null;
 
 // ---------------------------------------------------------------- state
 let D=null,FN=null;
-const S={q:{dim:'l',cls:null,lcs:[],tcs:[],mus:[],set:null,bio:[],both:false,gran:'m',cy:null,terr:'BR',year:null,y0:null,period:'1-12'},m:{ufs:[],bios:[],mus:[],dim:'l',grp:'g',cls:null,mm:'many',base:'l',lf:[],tf:[],lay:{uf:true,bio:false,mu:true,grid:false},year:null,period:'10-11',mode:'n',ten:'0'},
+const S={q:{dim:'l',cls:null,lcs:[],tcs:[],mus:[],set:null,bio:[],both:false,gran:'m',cy:null,terr:'BR',year:null,y0:null,period:'1-12'},m:{ufs:[],bios:[],mus:[],dim:'l',grp:'g',cls:null,mm:'many',base:'l',lf:[],tf:[],lay:{uf:true,bio:false,mu:false,grid:false},year:null,period:'10-11',mode:'n',ten:'0'},
   h:{terr:'BR',mus:[],bi:null,lc:[],tc:[],y0:null,y1:null,m0:1,m1:12,gran:'m',cy:null}};
 let tab={'#mapas':'m','#metodo':'a','#origens':'q','#focos':'h'}[location.hash]||'h';
 // class filter: one select for land cover and land tenure; value 'l' | 'l:5' | 't' | 't:3' (maps also 'lg' = grouped cover)
