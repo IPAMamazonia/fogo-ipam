@@ -16,6 +16,7 @@ origem_fogo/
 │   ├── ee_tables/         # Earth Engine: monthly tables by municipality and by hex grid (exported as table assets)
 │   └── aggregate.py       # pandas: state/municipality x month tables, 5 km fishnet, page data
 ├── tools/
+│   ├── focos_all_build.py # all AQUA M-T hotspots 2003+ -> app/data/focos/ (Focos de calor tab)
 │   ├── build_from_csv.py  # origin-point CSVs -> app/data/ and tables/
 │   └── make_demo_data.py  # fake data to work on the page (shows a "sample data" banner)
 ├── data_raw/              # origin-point CSVs and municipality names
@@ -55,3 +56,4 @@ Published with GitHub Pages from `origem_fogo/app` (workflow `.github/workflows/
 ## 🕒 Version history
 
 - **v1.0.0 (2026-12-01)** – first version: origin points, tables, fishnet and page; preliminary run for Pará, September 2026 (last month available in the trajectory product).
+- **2026-12-02** – tabs reorganised: Focos de calor (all hotspots 2003–2026) | Focos de origem | Fishnet (origens) | Metodologia; class filter (land cover or tenure class) instead of the Recorte switch; ranking/bars/donut switch; axis titles and one font in every chart; pastel land-tenure colours; origin window without the 5% option; Destaques charts (year bars with mean, natural × anthropic) in the tabs (Destaques still opens at `#destaques`).
