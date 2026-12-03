@@ -1,10 +1,27 @@
 # IPAM – Origem do fogo (Fire Origin Analysis, version_01)
 
-🌐 Live page: [ipamamazonia.github.io/fogo-ipam/origem_fogo/](https://ipamamazonia.github.io/fogo-ipam/origem_fogo/)
+🌐 **Live page: [ipamamazonia.github.io/fogo-ipam/origem_fogo/](https://ipamamazonia.github.io/fogo-ipam/origem_fogo/)** (Portuguese, English and Spanish)
 
-Where fires start: number of fire events by **land cover** (MapBiomas Collection 11, legend level 1.1) and by **land tenure** (7 classes) of their origin, by state, municipality and month, plus ~5 km fishnet maps (Pará first) compared with the previous year and with the mean of earlier years.
+Where fires start, and how that compares with all satellite hotspots. The page counts **hotspots** and **origin hotspots** (the start point of each fire event) by **land cover** (MapBiomas Collection 11, legend 1.1) and **land tenure** (7 classes), by state, municipality, year and month, plus ~5 km fishnet maps (Pará first) compared with the previous year and with the mean of earlier years.
 
-Analysis only: it reads the existing origin product [`fire_origin/version_01`](https://github.com/mapbiomas/brazil-fire/tree/main/mapbiomas_fire_monitor/fire_origin/version_01) in the mapbiomas/brazil-fire repository (`fire_monitor_trajetory_v1`) and does not reprocess it.
+Analysis only: it reads the existing origin product [`fire_origin/version_01`](https://github.com/mapbiomas/brazil-fire/tree/main/mapbiomas_fire_monitor/fire_origin/version_01) in the mapbiomas/brazil-fire repository (`fire_monitor_trajetory_v1`) and the monthly AQUA M-T hotspot file; it does not reprocess them. Everything is a **count**, never an area.
+
+## 🧭 What is on the page
+
+| Tab | What it shows | Period |
+|---|---|---|
+| **Focos de calor** (hotspots) | Every AQUA M-T hotspot, independent of fire trajectory | 2003 – Nov/2026 |
+| **Focos de origem** (origin hotspots) | One point per fire event: where it started (1 fire event = 1 origin hotspot) | Jul/2024 – Oct/2026 (Brazil), 2019+ (Pará) |
+| **Fishnet (origens)** | ~5 km grid maps of origin hotspots, vs previous year and vs mean | same as origin hotspots |
+| **Metodologia** | Definitions, counting rules, inputs, limitations | |
+
+Both count tabs share one layout: numbers by month or year (year chips, dashed mean) → natural / anthropic / other (double ring, donut or 100% bars) → land cover and land tenure cards (ranking, donut, by month, by year) → cover → tenure flow (Sankey and 100% bars) → state and municipality rankings → table. Every chart can be downloaded as PNG or CSV.
+
+**Filters (per tab):** state, municipality, land cover (all legend 1.1 classes), land tenure, and year and month ranges.
+
+- *Focos de calor*: cover and tenure are exact in any combination, because each hotspot carries both at the same point. The municipality ranking appears with up to 6 years selected.
+- *Focos de origem*: cover and tenure are exact **alone**. Together they exist only by cover group (natural, anthropic, other); the page says so when it happens.
+- The *Focos de calor* numbers were checked against the original monthly CSV under 5 filter scenarios (62 checks, 0 differences).
 
 ## 🗂️ Folder structure
 
@@ -21,32 +38,60 @@ origem_fogo/
 │   └── make_demo_data.py  # fake data to work on the page (shows a "sample data" banner)
 ├── data_raw/              # origin-point CSVs and municipality names
 ├── tables/                # wide CSV tables (one column per class)
-└── app/                   # static page (index.html + data/)
+└── app/                   # static page: index.html (one file, Chart.js + Leaflet) + data/
+    └── data/
+        ├── focos/         # hotspots: uf.json (state x year x month x cover x tenure), y_<YYYY>.json, m_<UF>.json
+        ├── br/ r0/ r01/   # origin hotspots: br = Brazil; r0 / r01 = Pará by origin window (start only / first 10%): origin_data.json, cross.json, fishnet_<UF>.json
+        └── munis.json, outline_<UF>.json
 ```
 
 ## 🔥 Definitions
 
 | Term | Meaning |
 |---|---|
-| Fire | One `fire_cluster_id` (> 0) with at least one `fire_origin_point = 1` pixel in the month |
-| Origin class | Land cover (legend 1.1) and land tenure of the origin pixel; if a fire has several origin patches, the largest one counts |
-| Fishnet cell | 5 000 m square in Web Mercator (true side 4.92–5.00 km in Pará); value = fire events whose origin falls in it |
+| Hotspot (foco de calor) | One detection of the reference satellite (AQUA M-T, INPE) |
+| Fire event | One `fire_cluster_id` (> 0): hotspots grouped in space and time (ST-DBSCAN) and crossed with monthly burn scars |
+| Origin hotspot (foco de origem) | The start point of a fire event, counted once, in the first month it appears |
+| Origin class | Most frequent land cover (legend 1.1) and land tenure among the origin pixels of the event; an event on a state border goes to the state with most origin pixels |
+| Origin window | "Start only" (R = 0, default) or "first 10% of the event" (R ≤ 0.1) |
+| Fishnet cell | 5 000 m square in Web Mercator (true side 4.92–5.00 km in Pará); value = origin hotspots that fall in it |
 | vs previous year | Same months of the previous year |
 | vs mean | Mean of the same months over all earlier years available (the trajectory product starts in 2019) |
+| Natural / anthropic / other | Legend 1.1 classes 1–4 / 5–9 / the rest |
 
 Land-tenure classes: Assentamento, Terra Indígena, Unidade de Conservação, FPND, outras terras públicas, imóveis rurais, outros.
 
+## ⚠️ Known limits and pending items
+
+- Origin hotspots end in Oct/2026 and hotspots in Nov/2026: compare only periods that are complete in both.
+- Cover × tenure of **origin** hotspots is available only by cover group; an exact cover-class × tenure table needs the original origin-point CSVs (with the fire event id) for Brazil and Pará.
+- The tenure overlay of the map (`tenure_PA.png`) still uses the old colour palette.
+- The Fishnet tab keeps a single class filter.
+- The trajectory product is version 1; ST-DBSCAN and classification parameters may still change.
+
 ## ▶️ How to run
+
+**Hotspots tab** (all hotspots 2003+):
+
+```
+python tools/focos_all_build.py <csv-mensal-contagem-focos_de_calor_sat_ref-2003a2026.csv> app/data/focos
+```
+
+**Origin hotspots and Fishnet tabs:**
 
 1. Export the origin points of each month (`src/origin_points.py`, `export_month(year, month)`; default output is a table asset in `FOGO/MONITORAMENTO/fire_origin_points_v1`, which works with the mbsa queue), or download them as CSV into `data_raw/`.
 2. `python tools/build_from_csv.py data_raw/origin_points_*.csv` writes `app/data/` and `tables/`.
-3. Open `app/index.html` through a local server (`python -m http.server` in `app/`).
+
+**See the page locally:** `python -m http.server` inside `app/`, then open `http://localhost:8000/`.
+
+**Publishing:** push a branch `claude/<topic>`, open a PR to `main`; after the merge the workflow `.github/workflows/pages.yml` publishes `origem_fogo/app` to GitHub Pages.
 
 ## 📚 Data sources
 
 - Origin: `projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_monitor_trajetory_v1`
 - Land cover: `projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3`
 - Land tenure: `projects/ee-ipam/assets/IPAM/FUNDIARIO/Base_Fundiaria_v4_IPAM_semCAR_2026`
+- Hotspots: monthly AQUA M-T file `csv-mensal-contagem-focos_de_calor_sat_ref-2003a2026.csv` (INPE reference satellite; BigQuery table `tensorflow-245723.tabelas.focos_calor_fogo_2003_2026`), with land cover (`nivel_1_1`) and land tenure (`fundiaria_n2`) at each point
 - Municipalities: `projects/mapbiomas-workspace/AUXILIAR/municipios_2025`; names in `data_raw/municipios.csv` from [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (MIT)
 
 ## 🌐 Page
@@ -61,3 +106,4 @@ Published with GitHub Pages from `origem_fogo/app` (workflow `.github/workflows/
 - **2026-12-04** – Focos de calor: municipality filter (`data/focos/m_<UF>.json`, one file per state with all years) and the cover filter lists every class of legend 1.1. Focos de origem: cover and tenure are two filters (each alone is exact; both together only by cover group, natural/anthropic/other × tenure, with a notice) and the year and month selects became range sliders (also the months in Fishnet). Destaques (bulletin / PDF, `#destaques`) was removed.
 - **2026-12-05** – Focos de origem: same month / year chart as Focos de calor (year chips, dashed mean line); natural / anthropic / other card with double ring as default, donut and 100% bars. Focos de calor: cover and tenure cards offer ranking, donut, by month and by year; year and month sliders can be dragged from either end (also when both handles are on the same year); earthier land-tenure colours; plain header in the cover × tenure table.
 - **2026-12-06** – Focos de origem laid out like Focos de calor (numbers by month/year → natural/anthropic/other → cover → tenure → cover × tenure → states and municipalities → table; cover and tenure cards with ranking, donut, by month, by year); every "nº de eventos de fogo" / "nº de origens" became "nº de focos de origem"; top-10 cover × tenure table removed under the Sankey. Focos de calor numbers checked against the source CSV for 5 filter combinations (62 checks, no difference).
+- **2026-12-07** – Metodologia tab rewritten and translated (pt/en/es): two counts, how to use the filters, charts, periods, tenure mapping, limitations, validation; README rewritten (page guide, data layout, known limits).
