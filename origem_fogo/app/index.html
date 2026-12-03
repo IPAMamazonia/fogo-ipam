@@ -727,13 +727,15 @@ function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>v==null?'':(typeof v==='n
 function fname(...parts){return ['origem_fogo'].concat(parts).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').toLowerCase();}
 function baseQ(){const q=S.q;return [q.terr,q.both?'cobertura-x-fundiario':q.dim==='l'?'cobertura':'fundiario',(q.y0&&+q.y0<+q.year?q.y0+'-':'')+q.year,periodSlug(q.period)];}
 function baseM(){const m=S.m;return [(m.ufs.length===0?'brasil':m.ufs.length<=3?m.ufs.join('+'):m.ufs.length+'-estados')+(m.bios.length?'-'+m.bios.join('+'):''),(m.mm==='one'?'agregado':m.base==='t'?'por-fundiario':m.grp==='g'?'por-grupos-cobertura':'por-cobertura')+(m.lf.length?'-cob'+m.lf.join('+'):'')+(m.tf.length?'-fund'+m.tf.join('+'):''),m.year,periodSlug(m.period),{n:'n',p:'vs-ano-anterior',a:'vs-media'}[m.mode]];}
-// PNG subtitle (Focos de calor): only the period and the selected territory (biome / state / municipalities), no filter explanations
+// PNG subtitle (Focos de calor): only the period and the selected cut (territory: biome / state / municipalities, plus cover / tenure classes), no explanations
 const HSUB={};
 function hSub(el){if(tab!=='h'||!el?.id||!HSUB.pl)return null;const h=S.h,BN=biomeNames(),p=[];
   if(h.bi!=null)p.push(BN[h.bi]);
   if(h.mus.length)p.push(h.mus.length<=6?h.mus.map(k=>(MU_ALL[k]||[k])[0]).join(', ')+' ('+h.terr+')':t('mu_n',{n:h.mus.length})+' ('+h.terr+')');
   else if(h.terr!=='BR')p.push(UF_NAMES[h.terr]||h.terr);
   else if(h.bi==null)p.push(t('brasil'));
+  if(h.lc.length)p.push(setLab('l',h.lc));
+  if(h.tc.length)p.push(setLab('t',h.tc));
   const yl=el.id==='h-n-card'&&HSUB.gran!=='y'&&HSUB.cy?HSUB.cy.slice().sort((a,b)=>a-b).join(', '):HSUB.yl;
   return HSUB.pl+' · '+yl+' · '+p.join(' · ');}
 async function savePNG(el,file,w){
