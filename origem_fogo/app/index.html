@@ -78,7 +78,7 @@ tr:hover td{background:#FDF1EF}
 .mapbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mapbox h3{font-size:13px;margin:0;padding:9px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .mapbox h3 small{font-weight:600;color:var(--muted)}
-.winbox{display:flex;flex-direction:column;gap:4px;width:max-content;max-width:100%}.winbox small{width:0;min-width:100%;box-sizing:border-box}.winbox .wl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.winbox{display:flex;flex-direction:column;gap:4px;width:max-content;max-width:100%;position:relative;z-index:5}.wtip{position:absolute;left:0;top:100%;z-index:60;width:max-content;max-width:min(320px,100%);margin-top:4px;background:#1F1F1F;color:#fff;font:500 11px/1.4 Montserrat,sans-serif;padding:6px 9px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}.wtip[hidden]{display:none}.winbox small{width:0;min-width:100%;box-sizing:border-box}.winbox .wl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .winbox .seg{align-self:flex-start}@media(min-width:760px){.winbox .seg button{white-space:nowrap}}.winbox small{font-size:11px;color:var(--muted);line-height:1.35}
 .wbar{position:relative;height:8px;border-radius:4px;background:#E6E6E6;margin:2px 34px 2px 24px}.wbar i{position:absolute;left:0;top:0;bottom:0;min-width:4px;background:var(--red);border-radius:4px}
 .wbar em{position:absolute;top:-3px;font:600 10px Montserrat,sans-serif;color:var(--muted)}.wbar em:nth-of-type(1){left:-22px}.wbar em:nth-of-type(2){right:-34px}
@@ -118,6 +118,7 @@ tr:hover td{background:#FDF1EF}
 .tlist td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .tlist thead td{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
 .mapbox .m{height:380px;background:#EEF0F0}
+.maps.one{grid-template-columns:1fr}.maps.one .mapbox .m{height:min(78vh,820px);min-height:440px}
 .scale{display:flex;align-items:center;gap:0;font-size:11px;margin:4px 0}
 .scale span{display:inline-block;padding:3px 7px;min-width:44px;text-align:center}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
@@ -130,7 +131,7 @@ tr:hover td{background:#FDF1EF}
 .offh{display:none!important}
 .blockh{font-size:16px;font-weight:800;color:var(--ink);margin:26px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
 .fgrp>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.filters .lays{display:flex;gap:4px 12px;flex-wrap:wrap;padding-top:6px}.filters .lays label{flex-direction:row;align-items:center;gap:4px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}.filters .lays label.na{opacity:.45;cursor:not-allowed}
-#tab-q .filters>*,#tab-m .filters>*{order:3}#tab-q .filters>.winbox,#tab-m .filters>.winbox{order:0}#tab-q .filters>.rngbox,#tab-m .filters>.rngbox{order:1}#tab-q .filters>.brk,#tab-m .filters>.brk{order:2;flex:0 0 100%;height:0;margin:-6px 0 0}
+#tab-q .filters>*,#tab-m .filters>*{order:3}#tab-q .filters>.winbox,#tab-m .filters>.winbox{order:0}#tab-q .filters>.rngbox,#tab-m .filters>.rngbox,#tab-m .filters>.ftop{order:1}#tab-q .filters>.brk,#tab-m .filters>.brk{order:2;flex:0 0 100%;height:0;margin:-6px 0 0}
 .msel{position:relative}.msb{font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:240px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0}.msb .mst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msb[disabled]{opacity:.5;cursor:default}
 .msp{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;width:280px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px;text-transform:none;letter-spacing:0;font-weight:500}.msp[hidden]{display:none}
 .msp input[type=search]{width:100%;box-sizing:border-box;font:500 13px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.msp .mact{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:12px;color:var(--muted)}.msp .mact a{color:var(--red)}
@@ -208,7 +209,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <section class="tab" id="tab-q">
   <div class="filters">
     <div class="winbox"><span class="wl" data-t="f_cut">Janela de origem</span><div class="seg winseg"><button data-v="r0" class="on" data-t="w_r0">Só o início (0%)</button><button data-v="r01" data-t="w_r01">Primeiros 10% do evento de fogo</button></div>
-      <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><small data-t="w_help">Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</small></div>
+      <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><span class="wtip" role="tooltip" data-t="w_help" hidden>Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</span></div>
     <div class="brk"></div>
     <label><span data-t="f_terr">Território</span><div class="msel" id="q-terr"></div></label>
     <label><span data-t="f_bio">Bioma</span><div class="msel" id="q-bi"></div></label>
@@ -243,7 +244,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
 <section class="tab" id="tab-m">
   <div class="filters">
     <div class="winbox"><span class="wl" data-t="f_cut">Janela de origem</span><div class="seg winseg"><button data-v="r0" class="on" data-t="w_r0">Só o início (0%)</button><button data-v="r01" data-t="w_r01">Primeiros 10% do evento de fogo</button></div>
-      <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><small data-t="w_help">Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</small></div>
+      <div class="wbar" role="img"><i></i><em>0%</em><em>100%</em></div><span class="wtip" role="tooltip" data-t="w_help" hidden>Quanto do começo de cada evento de fogo conta como origem. 0% = só os pixels onde ele nasceu.</span></div>
     <div class="brk"></div>
     <label><span data-t="f_uf">Estado</span><div class="msel" id="m-uf"></div></label>
     <label><span data-t="f_bio">Bioma</span><div class="msel" id="m-bio"></div></label>
@@ -256,7 +257,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
     <div class="fgrp"><span data-t="f_lay">Camadas</span><div class="lays" id="m-lay"><label><input type="checkbox" data-k="uf"><span data-t="lay_uf">Estados</span></label><label><input type="checkbox" data-k="bio"><span data-t="lay_bio">Biomas</span></label><label><input type="checkbox" data-k="mu"><span data-t="lay_mu">Municípios</span></label><label><input type="checkbox" data-k="grid"><span data-t="lay_grid">Malha</span></label></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_year">Ano</span> <b id="m-yr-v"></b></span><div class="single" id="m-yr"></div></div>
     <div class="rngbox"><span class="rl"><span data-t="f_mos">Meses</span> <b id="m-mo-v"></b></span><div class="dual" id="m-mo"></div></div>
-    <label><span data-t="f_show">Mostrar</span>
+    <label class="ftop"><span data-t="f_show">Mostrar</span>
       <div class="seg" id="m-mode"><button data-v="n" class="on" data-t="mode_n">Nº de eventos de fogo</button><button data-v="p" data-t="mode_p">vs ano anterior</button><button data-v="a" data-t="mode_a">vs média</button></div></label>
     <label id="m-ten-wrap" hidden><span data-t="f_ten">Camada fundiária</span><select id="m-ten"><option value="0" data-t="off">Desligada</option><option value="1" data-t="on">Ligada</option></select></label>
   </div>
@@ -560,7 +561,7 @@ const HexGridLayer=L.GridLayer.extend({
       ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i+30);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();ctx.stroke();}
     return c;}});
 async function ensureGeo(){const m=S.m,ix=GEO.idx||{};
-  if(m.lay.uf&&ix.ufs&&!GEO.ufs)GEO.ufs=await fetchJ('data/geo/ufs.json');
+  if(ix.ufs&&!GEO.ufs)GEO.ufs=await fetchJ('data/geo/ufs.json');
   if(m.lay.bio&&ix.biomas&&!GEO.biomas)GEO.biomas=await fetchJ('data/geo/biomas.json');
   if(m.lay.grid&&(ix.grid||[]).length){const us=(m.ufs.length?m.ufs:ix.grid).filter(u=>ix.grid.includes(u));
     await Promise.all(us.map(async u=>{if(GEO.grid[u])return;const d=await fetchJ(`data/geo/grid_${u}.json`);
@@ -569,7 +570,13 @@ const ufBounds=uf=>{if(!UFB[uf]&&GEO.ufs){const f=GEO.ufs.features.find(x=>x.pro
 async function muniGet(uf){if(!(uf in MUN_CACHE))MUN_CACHE[uf]=await fetchJ(`data/geo/muni/${uf}.json`);return MUN_CACHE[uf];}
 // chosen municipalities: zoom to them, outline them, and show their totals from the municipality tables.
 // The map stays per 10 km hexagon (a hexagon can cross municipalities and the cells carry no municipality), so hexagons are NOT filtered.
-let MU_SIG='',MU_RUN=0;
+let MU_SIG='',MU_RUN=0,FIT_SIG='';
+// extent to frame: the chosen biomes' cells, else the chosen states (all states = Brazil), else the cells
+function fitBoundsM(cells,fallback){const m=S.m;let b=null;
+  if(m.bios.length){const bs=new Set(m.bios),pts=[];for(const c of cells)if(bs.has(c.bio))pts.push([c[2],c[1]]);if(pts.length)b=L.latLngBounds(pts);}
+  else if(GEO.ufs){const us=m.ufs.length?m.ufs:GEO.ufs.features.map(f=>f.properties.uf);
+    for(const u of us){const ub=ufBounds(u);if(ub){if(!b)b=L.latLngBounds(ub.getSouthWest(),ub.getNorthEast());else b.extend(ub);}}}
+  return b&&b.isValid()?b:fallback;}
 async function muFocus(){const m=S.m,note=document.getElementById('m-munote'),my=++MU_RUN,maps=MAPS.slice();
   if(!m.mus.length){MU_SIG='';note.hidden=true;note.textContent='';return;}
   const sig=m.mus.slice().sort().join(',')+'|'+m.ufs.join(','),first=sig!==MU_SIG;MU_SIG=sig;
@@ -1147,6 +1154,11 @@ const areaOf=()=>'br',winOf=()=>CUT==='br'?'r0':CUT,cutFor=(a,w)=>a==='br'?(mult
 const cntU=x=>`${x} (${t('un_cnt').toLowerCase()})`;
 function drawUnits(){const u=t(isBR()?'u_org':'u_fire').toLowerCase();document.getElementById('un-txt').textContent=tab==='h'?t('un_h'):t(isBR()?'un_br':'un_pa');
   document.querySelectorAll('#tab-q .card h2[id]').forEach(h=>h.dataset.unit=t('un_b',{u}));document.querySelectorAll('#tab-f .card h2[id]').forEach(h=>h.dataset.unit=t('un_f',{u}));}
+// the help text of the origin window shows as a tooltip: hover, keyboard focus, or tap (auto-hides)
+function initWinTip(){document.querySelectorAll('.winbox').forEach((bx,i)=>{const tip=bx.querySelector('.wtip'),bar=bx.querySelector('.wbar');tip.id='wtip'+i;bar.tabIndex=0;let tm;
+  const show=(auto)=>{tip.hidden=false;clearTimeout(tm);if(auto)tm=setTimeout(()=>tip.hidden=true,4500);},hide=()=>{clearTimeout(tm);tip.hidden=true;};
+  for(const el of [...bx.querySelectorAll('.winseg button'),bar]){el.setAttribute('aria-describedby',tip.id);
+    el.addEventListener('mouseenter',()=>show(false));el.addEventListener('mouseleave',hide);el.addEventListener('focus',()=>show(false));el.addEventListener('blur',hide);el.addEventListener('touchstart',()=>show(true),{passive:true});el.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)show(true);});}});}
 function drawWindow(){drawUnits();const a=areaOf(),w=winOf();
   document.querySelectorAll('.areaseg').forEach(e=>{const l=e.closest('label');if(l)l.hidden=multiCuts().length>0;});   // Brasil/Pará is the territory filter once the cuts cover all UFs
   document.querySelectorAll('.areaseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===a));
@@ -1242,19 +1254,24 @@ function drawM(){
   // maps
   const box=document.getElementById('maps');const panels=mapPanels();const ALLROWS=[];
   if(!panels){MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';return;}const refH=mode==='n'?[]:[t('h_ref'),t('h_diff')];
-  const keep=MAPS[0]?{c:MAPS[0].getCenter(),z:MAPS[0].getZoom()}:null;
+  // the view is refitted when the territory (states, biomes, municipalities) or the number of panels changes, and kept when only year, months or classes change
+  const fitSig=m.ufs.slice().sort().join(',')+'|'+m.bios.slice().sort().join(',')+'|'+m.mus.join(',')+'|'+panels.length+'|'+CUT;
+  const refit=fitSig!==FIT_SIG;FIT_SIG=fitSig;
+  box.className='maps'+(panels.length===1?' one':'');
+  const keep=(!refit&&MAPS[0])?{c:MAPS[0].getCenter(),z:MAPS[0].getZoom()}:null;
   MAPS.forEach(mp=>mp.remove());MAPS=[];box.innerHTML='';
   const cells=FN.cells,cm=FN.cell_m,P=L.CRS.EPSG3857;
   const ll=(x,yy)=>P.unproject(L.point(x,yy));
   let x0=1e12,x1=-1e12,y0=1e12,y1=-1e12;if(FN.kind!=='hex')for(const[ix,iy] of cells){x0=Math.min(x0,ix);x1=Math.max(x1,ix+1);y0=Math.min(y0,iy);y1=Math.max(y1,iy+1);}
   const fullB=OUTLINE?L.geoJSON(OUTLINE.state).getBounds():cells.length&&FN.kind==='hex'?L.latLngBounds(cells.map(r=>[r[2],r[1]])):cells.length?L.latLngBounds(ll(x0*cm,y0*cm),ll(x1*cm,y1*cm)):L.latLngBounds([-10,-59],[3,-46]);
+  const fitB=fitBoundsM(cells,fullB);
   panels.forEach((pn,idx)=>{
     const div=document.createElement('div');div.className='mapbox';
     let total=0;
     div.innerHTML=`<h3 title="${t('un_b',{u:t(isBR()?'u_org':'u_fire').toLowerCase()})}"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${pn.color};margin-right:6px"></i>${pn.name}</span><small></small></h3><div class="m"></div>`;
     box.appendChild(div);
     const map=L.map(div.querySelector('.m'),{preferCanvas:true,zoomSnap:.25,attributionControl:idx===0});
-    if(keep)map.setView(keep.c,keep.z,{animate:false});else map.fitBounds(fullB,{animate:false});
+    if(keep)map.setView(keep.c,keep.z,{animate:false});else map.fitBounds(fitB,{animate:false,padding:[8,8]});
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:12,crossOrigin:'anonymous'}).addTo(map);
     const one=m.ufs.length===1?m.ufs[0]:null,ov=one?(D.meta.tenure_overlays||{})[one]:null;
     if(m.ten==='1'&&ov){const o=ov;L.imageOverlay(o.png,o.bounds,{opacity:.45}).addTo(map);}
@@ -1548,7 +1565,7 @@ async function boot(){
   {const fu=D.meta.fishnet.ufs||[];S.m.ufs=[fu.includes('PA')?'PA':fu[0]].filter(Boolean);}
   const dm=document.getElementById('demo');dm.hidden=!(D.meta.demo||D.meta.note);if(D.meta.note){dm.removeAttribute('data-t');dm.textContent=D.meta.note;}
   applyLang();if(D.meta.note)document.getElementById('demo').textContent=D.meta.note;fillFilters();
-  seg('m-mode','mode',S.m,renderM);
+  seg('m-mode','mode',S.m,renderM);initWinTip();
   seg('m-mm','mm',S.m,()=>{syncMapCtl();renderM();});seg('m-base','base',S.m,()=>{syncMapCtl();renderM();});seg('m-grp','grp',S.m,renderM);
   document.querySelectorAll('#m-lay input').forEach(i=>i.onchange=()=>{S.m.lay[i.dataset.k]=i.checked;renderM();});
   document.getElementById('q-lc').onchange=e=>{S.q.lc=e.target.value===''?null:+e.target.value;renderQ();};
