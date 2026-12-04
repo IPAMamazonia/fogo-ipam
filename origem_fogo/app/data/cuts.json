@@ -1,1 +1,1 @@
-{"default":"r0","cuts":{"r0":{"ufs":27,"first":"2019_08","last":"2026_10","unit":"event"},"r01":{"ufs":27,"first":"2019_08","last":"2026_10","unit":"event"}}}
+{"default":"r0","cuts":{"r0":{"ufs":27,"first":"2019_08","last":"2026_10","unit":"event"},"r01":{"ufs":27,"first":"2019_08","last":"2026_10","unit":"event"},"v3_r0":{"ufs":27,"first":"2019_03","last":"2026_11","unit":"event","origin_src":"focos","version":"v3","status":"processing"},"v3_r01":{"ufs":27,"first":"2019_03","last":"2026_11","unit":"event","origin_src":"focos","version":"v3","status":"processing"}}}
