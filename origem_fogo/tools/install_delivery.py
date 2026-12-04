@@ -14,6 +14,19 @@ Output (only files whose content changed are written; nothing outside <out>/<rec
 * fishnet_<UF>_<YYYY>.json  copied as they come
 * cuts.json         recortes available
 
+V3 (origin from the start hotspots of the event, ST-DBSCAN; same files as completo2 variant E, only the numbers and their meaning change):
+
+    python tools/install_delivery.py --recorte r0 --v3 --tag v3c1              # dry run; folders found under --root
+    python tools/install_delivery.py --recorte r0 --v3 --tag v3c1 --write
+
+  V3 goes to app/data/v3_<recorte>/ (V2 stays in r0/r01), cuts.json gets version=v3 and status=processing (page shows "processando");
+  --complete marks the series as complete and makes V3 the default of the page.
+
+  --v3 looks for <root>/tabelas_v3_<tag>_<recorte>/ and <root>/fishnet_hex_v3_<tag>_ano_<recorte>/ (ESQUEMA_V3.md of the data session), writes
+  meta.origin_src = "focos" (the Metodologia tab then describes the origin by start hotspots; events may have no scar), keeps the source named in the
+  tables' meta (fonte), and sets no buffer / reliable_from (there is no burned area any more). Every event is provisional (the last 6 months of
+  R <= 0.1 can change), and the page note says so.
+
 Checks: events in the tables = events in the fishnet files, by UF and month; table totals by dimension agree.
 """
 import argparse
@@ -30,6 +43,9 @@ import aggregate  # noqa: E402
 
 NOTE = {'r0': 'Brasil · janela de origem: só o início (0%) · 1 evento de fogo = 1 origem, contado no mês em que começou.',
         'r01': 'Brasil · janela de origem: primeiros 10% do evento de fogo · 1 evento de fogo = 1 origem, contado no mês em que começou.'}
+NOTE_V3 = {'r0': 'Brasil · origem pelos focos de início do evento de fogo (só o início, 0%) · 1 evento de fogo = 1 origem, contado no mês em que começou. Os últimos 6 meses são provisórios.',
+           'r01': 'Brasil · origem pelos focos de início do evento de fogo (primeiros 10% do evento) · 1 evento de fogo = 1 origem, contado no mês em que começou. Os últimos 6 meses são provisórios.'}
+DEFAULT_ROOT = 'C:/Users/wallace.silva/Documents/fire_origin_preliminar'
 
 
 def md5(p):
@@ -39,15 +55,27 @@ def md5(p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--recorte', required=True, choices=['r0', 'r01'])
-    ap.add_argument('--tables', required=True)
-    ap.add_argument('--fishnet', required=True)
+    ap.add_argument('--tables')
+    ap.add_argument('--fishnet')
+    ap.add_argument('--v3', action='store_true', help='V3 delivery (origin from start hotspots, ST-DBSCAN): finds the folders by --root and --tag')
+    ap.add_argument('--tag', default='v3c1')
+    ap.add_argument('--complete', action='store_true', help='V3: the series is complete (status ready, and V3 becomes the default of the page); without it the page marks V3 as "processando"')
+    ap.add_argument('--root', default=DEFAULT_ROOT)
     ap.add_argument('--out', default=str(HERE / 'app' / 'data'))
     ap.add_argument('--reliable-from', default=None)
     ap.add_argument('--buffer', type=int, default=7)
     ap.add_argument('--ref-year', type=int, action='append', default=[])
     ap.add_argument('--write', action='store_true')
     a = ap.parse_args()
+    if a.v3:
+        a.tables = a.tables or str(Path(a.root) / f'tabelas_v3_{a.tag}_{a.recorte}')
+        a.fishnet = a.fishnet or str(Path(a.root) / f'fishnet_hex_v3_{a.tag}_ano_{a.recorte}')
+    if not (a.tables and a.fishnet):
+        ap.error('--tables and --fishnet are required (or use --v3)')
+    v3 = a.v3
 
+    if not (Path(a.tables) / 'origin_tabelas.json').exists():
+        sys.exit(f'origin_tabelas.json not found in {a.tables} (the delivery is not there yet?)')
     tb = json.loads((Path(a.tables) / 'origin_tabelas.json').read_text(encoding='utf-8'))
     tm = tb['meta']
     months = [f'{m // 100}_{m % 100:02d}' for m in tm['meses']]
@@ -93,15 +121,19 @@ def main():
     ri = int(first[:4]) * 12 + int(first[5:]) - 1 + a.buffer
     meta = {
         'generated': tm.get('generated', ''), 'demo': False,
-        'source': 'projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_monitor_trajetory_v1',
+        'source': (tm.get('fonte') or 'focos-st-dbscan-output') if v3 else 'projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_monitor_trajetory_v1',
         'months': months, 'lulc': aggregate.LULC_11_NAMES, 'tenure': aggregate.TENURE_NAMES, 'lulc_groups': aggregate.LULC_GROUPS,
         'fishnet': {'crs': 'EPSG:3857', 'ufs': sorted(years), 'cell_m': cm, 'layout': 'x', 'fmt': 'x',
                     'years': {u: sorted(v) for u, v in years.items()}, 'bioma': True, 'cross': True},
         'bioma': biocod, 'unit': 'event', 'tenure_overlays': {}, 'n_fires': tm['eventos'],
-        'buffer': a.buffer, 'reliable_from': a.reliable_from or f'{ri // 12}_{ri % 12 + 1:02d}',
+        'buffer': 0 if v3 else a.buffer, 'reliable_from': None if v3 else (a.reliable_from or f'{ri // 12}_{ri % 12 + 1:02d}'),
         'reference_years': sorted(a.ref_year),
-        'note': NOTE[a.recorte] + f' Dados de {int(first[5:])}/{first[:4]} a {int(months[-1][5:])}/{months[-1][:4]}.',
+        'note': (NOTE_V3 if v3 else NOTE)[a.recorte] + f' Dados de {int(first[5:])}/{first[:4]} a {int(months[-1][5:])}/{months[-1][:4]}.',
     }
+    if v3:
+        meta['origin_src'] = 'focos'
+        meta['tag'] = a.tag
+        meta['sem_bioma'], meta['sem_muni'] = tm.get('sem_bioma'), tm.get('sem_muni')
     data = {'meta': meta, 'state_month': tb['state_month'], 'muni_month': tb['muni_month'], 'muni_names': muni_names,
             'bioma_month': tb['bioma_month'], 'uf_bioma_month': tb['uf_bioma_month'],
             'cross_uf_bioma_month': tb['cross_uf_bioma_month']}
@@ -112,7 +144,8 @@ def main():
     for f in files:
         (stage / f.name).write_bytes(f.read_bytes())
 
-    final = Path(a.out) / a.recorte
+    key = ('v3_' if v3 else '') + a.recorte      # folder and key in cuts.json: r0, r01 (V2) | v3_r0, v3_r01 (V3)
+    final = Path(a.out) / key
     new = {p.name: md5(p) for p in stage.iterdir()}
     old = {p.name: md5(p) for p in final.iterdir()} if final.exists() else {}
     changed = sorted(n for n in new if old.get(n) != new[n])
@@ -129,9 +162,13 @@ def main():
         (final / n).unlink()
     cj = Path(a.out) / 'cuts.json'
     cuts = json.loads(cj.read_text(encoding='utf-8')) if cj.exists() else {'default': 'r0', 'cuts': {}}
-    cuts['cuts'][a.recorte] = {'ufs': len(years), 'first': months[0], 'last': months[-1], 'unit': 'event'}
+    cuts['cuts'][key] = {'ufs': len(years), 'first': months[0], 'last': months[-1], 'unit': 'event'}
+    if v3:
+        cuts['cuts'][key].update(origin_src='focos', version='v3', status='ready' if a.complete else 'processing')
+        if a.complete:
+            cuts['default'] = key
     cj.write_text(json.dumps(cuts, separators=(',', ':')), encoding='utf-8')
-    print(f'Escrito em {final}')
+    print(f'Escrito em {final}' + (f' | cuts.json: {key} status={cuts["cuts"][key]["status"]}, default={cuts["default"]}' if v3 else ''))
 
 
 if __name__ == '__main__':
