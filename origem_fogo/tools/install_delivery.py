@@ -19,6 +19,9 @@ V3 (origin from the start hotspots of the event, ST-DBSCAN; same files as comple
     python tools/install_delivery.py --recorte r0 --v3 --tag v3c1              # dry run; folders found under --root
     python tools/install_delivery.py --recorte r0 --v3 --tag v3c1 --write
 
+  V3 goes to app/data/v3_<recorte>/ (V2 stays in r0/r01), cuts.json gets version=v3 and status=processing (page shows "processando");
+  --complete marks the series as complete and makes V3 the default of the page.
+
   --v3 looks for <root>/tabelas_v3_<tag>_<recorte>/ and <root>/fishnet_hex_v3_<tag>_ano_<recorte>/ (ESQUEMA_V3.md of the data session), writes
   meta.origin_src = "focos" (the Metodologia tab then describes the origin by start hotspots; events may have no scar), keeps the source named in the
   tables' meta (fonte), and sets no buffer / reliable_from (there is no burned area any more). Every event is provisional (the last 6 months of
@@ -56,6 +59,7 @@ def main():
     ap.add_argument('--fishnet')
     ap.add_argument('--v3', action='store_true', help='V3 delivery (origin from start hotspots, ST-DBSCAN): finds the folders by --root and --tag')
     ap.add_argument('--tag', default='v3c1')
+    ap.add_argument('--complete', action='store_true', help='V3: the series is complete (status ready, and V3 becomes the default of the page); without it the page marks V3 as "processando"')
     ap.add_argument('--root', default=DEFAULT_ROOT)
     ap.add_argument('--out', default=str(HERE / 'app' / 'data'))
     ap.add_argument('--reliable-from', default=None)
@@ -140,7 +144,8 @@ def main():
     for f in files:
         (stage / f.name).write_bytes(f.read_bytes())
 
-    final = Path(a.out) / a.recorte
+    key = ('v3_' if v3 else '') + a.recorte      # folder and key in cuts.json: r0, r01 (V2) | v3_r0, v3_r01 (V3)
+    final = Path(a.out) / key
     new = {p.name: md5(p) for p in stage.iterdir()}
     old = {p.name: md5(p) for p in final.iterdir()} if final.exists() else {}
     changed = sorted(n for n in new if old.get(n) != new[n])
@@ -157,11 +162,13 @@ def main():
         (final / n).unlink()
     cj = Path(a.out) / 'cuts.json'
     cuts = json.loads(cj.read_text(encoding='utf-8')) if cj.exists() else {'default': 'r0', 'cuts': {}}
-    cuts['cuts'][a.recorte] = {'ufs': len(years), 'first': months[0], 'last': months[-1], 'unit': 'event'}
+    cuts['cuts'][key] = {'ufs': len(years), 'first': months[0], 'last': months[-1], 'unit': 'event'}
     if v3:
-        cuts['cuts'][a.recorte]['origin_src'] = 'focos'
+        cuts['cuts'][key].update(origin_src='focos', version='v3', status='ready' if a.complete else 'processing')
+        if a.complete:
+            cuts['default'] = key
     cj.write_text(json.dumps(cuts, separators=(',', ':')), encoding='utf-8')
-    print(f'Escrito em {final}')
+    print(f'Escrito em {final}' + (f' | cuts.json: {key} status={cuts["cuts"][key]["status"]}, default={cuts["default"]}' if v3 else ''))
 
 
 if __name__ == '__main__':
