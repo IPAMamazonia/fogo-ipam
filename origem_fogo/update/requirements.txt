@@ -1,0 +1,5 @@
+earthengine-api>=1.0,<2
+# mbsa (MapBiomas Super Accounts): instale pelo wheel da página /pkg/ da plataforma; não está no PyPI
+pandas
+numpy
+scipy

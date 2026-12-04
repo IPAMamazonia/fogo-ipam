@@ -1,0 +1,10 @@
+{
+  "_leia": "Copie este arquivo para config.json (mesma pasta) e preencha. config.json NÃO deve ser versionado.",
+  "workdir": "C:/caminho/para/pasta_de_trabalho_origem_fogo",
+  "ee_project": "SEU-PROJETO-GOOGLE-CLOUD-COM-EARTH-ENGINE",
+  "ee_profile": null,
+  "ee_profiles_path": null,
+  "events_asset": "projects/mapbiomas-workspace/FOGO/MONITORAMENTO/fire_origin_v1/fire_events/events_",
+  "dest_folder": "projects/ee-ipam/assets/IPAM/FOGO/ORIGEM_BR_FIRE_V4",
+  "ibge_prefix": "projects/ee-ipam/assets/ORIGINAIS/IBGE/"
+}
