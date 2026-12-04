@@ -19,7 +19,7 @@ Os dois recortes: `r0` (só o início do evento, 0%) e `r01` (primeiros 10%). **
 
 ## Antes de começar
 
-- Python 3 com `pandas` (o instalador só usa a biblioteca padrão, mas o ambiente do repositório já tem tudo).
+- Python 3 (se o instalador reclamar de um módulo ausente, como `pandas`, instale-o com `pip install pandas`).
 - `git` e `gh` (GitHub CLI) autenticado no repositório `IPAMamazonia/fogo-ipam`.
 - Trabalhe numa branch nova a partir do `main` atualizado:
 
